@@ -1,535 +1,150 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ResearchVault | Deep Research & Exam PDFs</title>
-  <style>
-    :root {
-      --bg: #0b0f19;
-      --card: #131a2a;
-      --primary: #f59e0b;
-      --primary-dark: #d97706;
-      --accent: #38bdf8;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #243049;
-      --success: #10b981;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 85px; line-height: 1.6; }
-
-    /* Top Header */
-    header {
-      background: rgba(11, 15, 25, 0.96);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
-      position: sticky; top: 0; z-index: 100;
-      display: flex; justify-content: space-between; align-items: center;
-      backdrop-filter: blur(10px);
-    }
-    .logo { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
-    .logo span { color: var(--text); }
-    .badge-upi {
-      background: rgba(245, 158, 11, 0.15); color: var(--primary);
-      padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    /* Hero & Search */
-    .hero {
-      text-align: center; padding: 40px 18px 28px;
-      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 75%);
-    }
-    .hero h1 { font-size: 2rem; margin-bottom: 10px; line-height: 1.25; }
-    .hero h1 span { color: var(--primary); }
-    .hero p { color: var(--muted); max-width: 650px; margin: 0 auto 20px; font-size: 0.96rem; }
-    .search-box {
-      max-width: 600px; margin: 0 auto; display: flex; gap: 8px;
-      background: var(--card); padding: 8px; border-radius: 12px; border: 1px solid var(--border);
-    }
-    .search-box input {
-      flex: 1; background: transparent; border: none; color: var(--text);
-      padding: 10px; font-size: 0.98rem; outline: none;
-    }
-    .btn {
-      background: var(--primary); color: #000; font-weight: 700; border: none;
-      padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 0.92rem;
-    }
-    .btn:hover { background: var(--primary-dark); }
-    .btn-outline {
-      background: transparent; color: var(--accent); border: 1px solid var(--accent);
-      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
-    }
-
-    /* Container & Titles */
-    .container { max-width: 1150px; margin: 0 auto; padding: 22px 16px; }
-    .section-title { font-size: 1.4rem; margin-bottom: 6px; }
-    .section-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
-
-    /* PDF Cards & QR Box */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 18px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .tag {
-      display: inline-block; background: rgba(56, 189, 248, 0.14); color: var(--accent);
-      font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-bottom: 8px;
-    }
-    .card h3 { font-size: 1.1rem; margin-bottom: 6px; }
-    .card p { color: var(--muted); font-size: 0.86rem; margin-bottom: 12px; }
-    .qr-box {
-      background: #0f172a; border: 1px dashed var(--primary); border-radius: 10px;
-      padding: 12px; text-align: center;
-    }
-    .price-tag { font-size: 1.2rem; font-weight: 800; color: var(--success); }
-    .qr-box img {
-      width: 130px; height: 130px; border-radius: 8px; background: #fff;
-      padding: 5px; margin: 8px auto; display: block;
-    }
-    .upi-text { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
-
-    /* 150 Categories */
-    .cat-controls { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .cat-controls input {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; flex: 1; min-width: 220px;
-    }
-    .cat-pills {
-      display: flex; flex-wrap: wrap; gap: 8px; max-height: 210px; overflow-y: auto;
-      background: var(--card); padding: 14px; border-radius: 12px; border: 1px solid var(--border);
-    }
-    .pill {
-      background: #1e293b; color: var(--text); padding: 6px 12px; border-radius: 20px;
-      font-size: 0.8rem; cursor: pointer; border: 1px solid transparent;
-    }
-    .pill:hover { border-color: var(--primary); color: var(--primary); }
-
-    /* 300 Letters Box */
-    .write-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .write-box input, .write-box textarea {
-      width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
-      padding: 11px; border-radius: 8px; margin-bottom: 10px; font-size: 0.94rem;
-    }
-    .char-count { text-align: right; font-size: 0.8rem; color: var(--muted); margin-top: -6px; margin-bottom: 10px; }
-    .notes-list { margin-top: 16px; display: grid; gap: 10px; }
-    .note-item { background: #0f172a; padding: 12px; border-radius: 10px; border-left: 3px solid var(--accent); }
-
-    /* About & FAQ */
-    .about-box { background: var(--card); padding: 20px; border-radius: 14px; border: 1px solid var(--border); }
-    details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 13px; margin-bottom: 10px; }
-    summary { font-weight: 700; cursor: pointer; color: var(--primary); }
-    details p { margin-top: 8px; color: var(--muted); font-size: 0.9rem; }
-
-    /* Modals */
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-      z-index: 999; justify-content: center; align-items: center; padding: 15px;
-    }
-    .modal-content {
-      background: var(--card); border: 1px solid var(--primary); border-radius: 14px;
-      max-width: 440px; width: 100%; padding: 20px; position: relative; max-height: 90vh; overflow-y: auto;
-    }
-    .close-btn { position: absolute; top: 10px; right: 14px; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
-    .modal input, .modal textarea {
-      width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
-      padding: 10px; border-radius: 8px; margin: 6px 0 12px;
-    }
-
-    /* Amazon / Flipkart Style Bottom Navigation */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a;
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      padding: 8px 0; z-index: 500;
-    }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center; font-size: 0.74rem;
-      color: var(--muted); cursor: pointer; font-weight: 600;
-    }
-    .nav-item span { font-size: 1.25rem; margin-bottom: 2px; }
-    .nav-item.active, .nav-item:hover { color: var(--primary); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResearchVault | Deep Research & Exam PDFs</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0b0f19;color:#f1f5f9;padding-bottom:80px;line-height:1.5}
+header{background:#0f172a;border-bottom:1px solid #243049;padding:12px 16px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:1.3rem;font-weight:800;color:#f59e0b}.logo span{color:#fff}
+.badge{background:rgba(245,158,11,.15);color:#f59e0b;padding:4px 10px;border-radius:20px;font-size:.8rem;font-weight:700;border:1px solid #f59e0b}
+.hero{text-align:center;padding:28px 15px 18px;background:radial-gradient(circle at top,#1e293b,#0b0f19 75%)}
+.hero h1{font-size:1.65rem;margin-bottom:8px}.hero h1 span{color:#f59e0b}
+.hero p{color:#94a3b8;font-size:.88rem;max-width:600px;margin:0 auto 14px}
+.search-box{max-width:550px;margin:0 auto;display:flex;gap:6px;background:#131a2a;padding:6px;border-radius:10px;border:1px solid #243049}
+.search-box input{flex:1;background:transparent;border:none;color:#fff;padding:8px;font-size:.95rem;outline:none}
+.btn{background:#f59e0b;color:#000;font-weight:700;border:none;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:.88rem}
+.btn-out{background:transparent;color:#38bdf8;border:1px solid #38bdf8;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.84rem}
+.container{max-width:1100px;margin:0 auto;padding:16px 14px}
+.sec-title{font-size:1.25rem;margin-bottom:4px;color:#fff}
+.sec-sub{color:#94a3b8;font-size:.84rem;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:#131a2a;border:1px solid #243049;border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.tag{display:inline-block;background:rgba(56,189,248,.15);color:#38bdf8;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:5px;margin-bottom:6px}
+.card h3{font-size:1.02rem;margin-bottom:5px}.card p{color:#94a3b8;font-size:.83rem;margin-bottom:10px}
+.qr-box{background:#0f172a;border:1px dashed #f59e0b;border-radius:10px;padding:10px;text-align:center}
+.price{font-size:1.15rem;font-weight:800;color:#10b981}
+.qr-box img{width:115px;height:115px;background:#fff;padding:4px;border-radius:6px;margin:6px auto;display:block}
+.upi{font-size:.74rem;color:#94a3b8;margin-bottom:8px}
+.cat-bar{display:flex;gap:8px;margin-bottom:10px}
+.cat-bar input{flex:1;background:#131a2a;border:1px solid #243049;color:#fff;padding:9px;border-radius:8px;outline:none}
+.pills{display:flex;flex-wrap:wrap;gap:6px;max-height:170px;overflow-y:auto;background:#131a2a;padding:12px;border-radius:10px;border:1px solid #243049}
+.pill{background:#1e293b;color:#f1f5f9;padding:5px 10px;border-radius:16px;font-size:.76rem;cursor:pointer}
+.pill:hover{background:#f59e0b;color:#000}
+.box{background:#131a2a;border:1px solid #243049;border-radius:12px;padding:14px}
+.box input,.box textarea{width:100%;background:#0f172a;border:1px solid #243049;color:#fff;padding:9px;border-radius:8px;margin-bottom:8px;outline:none}
+.note{background:#0f172a;padding:10px;border-radius:8px;border-left:3px solid #38bdf8;margin-top:8px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;justify-content:center;align-items:center;padding:14px}
+.m-body{background:#131a2a;border:1px solid #f59e0b;border-radius:12px;max-width:410px;width:100%;padding:18px;position:relative;max-height:90vh;overflow-y:auto}
+.close{position:absolute;top:8px;right:12px;font-size:1.5rem;cursor:pointer;color:#94a3b8}
+.m-body input,.m-body textarea{width:100%;background:#0f172a;border:1px solid #243049;color:#fff;padding:9px;border-radius:8px;margin:5px 0 10px}
+.b-nav{position:fixed;bottom:0;left:0;right:0;background:#0f172a;border-top:1px solid #243049;display:flex;justify-content:space-around;padding:7px 0;z-index:500}
+.n-item{display:flex;flex-direction:column;align-items:center;font-size:.72rem;color:#94a3b8;cursor:pointer;font-weight:600}
+.n-item span{font-size:1.2rem}.n-item.active,.n-item:hover{color:#f59e0b}
+.wa-btn{position:fixed;bottom:68px;right:14px;background:#25D366;color:#fff;padding:8px 13px;border-radius:25px;font-weight:700;font-size:.78rem;text-decoration:none;z-index:600;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+</style>
 </head>
 <body>
+<header>
+  <div class="logo">RESEARCH<span>VAULT</span></div>
+  <div class="badge">⚡ हर PDF सिर्फ ₹29</div>
+</header>
 
-  <header>
-    <div class="logo">RESEARCH<span>VAULT</span></div>
-    <div class="badge-upi">⚡ हर PDF सिर्फ ₹29</div>
-  </header>
-
-  <section class="hero" id="home-section">
-    <h1>ज्ञान की दुनिया: <span>Deep Research & Exam PDFs</span></h1>
-    <p>UPSC, SSC, Railway, बरमूडा ट्रायंगल, कैलाश पर्वत, पिरामिड, ब्रह्मांड, AI और पेड़-पौधों से जुड़ी खास रिसर्च फाइलें तुरंत खरीदें।</p>
-    <div class="search-box">
-      <input type="text" id="mainSearch" placeholder="खोजें: UPSC, Bermuda, Kailash, AI, Universe..." onkeyup="filterPDFs()" />
-      <button class="btn" onclick="filterPDFs()">खोजें</button>
-    </div>
-  </section>
-
-  <div class="container" id="pdfs-section">
-    <h2 class="section-title">📚 सभी रिसर्च और एग्जाम PDFs (सिर्फ ₹29)</h2>
-    <p class="section-sub">हर फाइल के नीचे FamX QR कोड लगा है। ₹29 स्कैन करें और तुरंत PDF खोलें।</p>
-    <div class="grid" id="pdfGrid"></div>
+<section class="hero" id="sec-home">
+  <h1>ज्ञान की दुनिया: <span>Deep Research & Exam PDFs</span></h1>
+  <p>UPSC, SSC, Railway, बरमूडा ट्रायंगल, कैलाश पर्वत, पिरामिड, ब्रह्मांड, AI और पेड़-पौधों की रिसर्च फाइलें तुरंत खरीदें।</p>
+  <div class="search-box">
+    <input type="text" id="qMain" placeholder="खोजें: UPSC, Bermuda, Kailash, AI..." oninput="doSearch()">
+    <button class="btn" onclick="doSearch()">खोजें</button>
   </div>
+</section>
 
-  <div class="container" id="categories-section">
-    <h2 class="section-title">🗂️ 150 रिसर्च कैटेगरी (150 Categories)</h2>
-    <p class="section-sub">अपनी पसंद की कैटेगरी पर क्लिक करें या खोजें।</p>
-    <div class="cat-controls">
-      <input type="text" id="catSearch" placeholder="150 कैटेगरी में से खोजें..." onkeyup="renderCategories()" />
-      <button class="btn-outline" onclick="resetFilter()">सभी PDF दिखाएं</button>
-    </div>
-    <div class="cat-pills" id="categoryList"></div>
+<div class="container" id="sec-pdfs">
+  <h2 class="sec-title">📚 सभी रिसर्च और एग्जाम PDFs (₹29)</h2>
+  <p class="sec-sub">हर PDF के नीचे FamX QR कोड लगा है। ₹29 पेमेंट करें और तुरंत खोलें।</p>
+  <div class="grid" id="pdfGrid"></div>
+</div>
+
+<div class="container" id="sec-cat">
+  <h2 class="sec-title">🗂️ 150 रिसर्च कैटेगरी</h2>
+  <div class="cat-bar">
+    <input type="text" id="qCat" placeholder="150 कैटेगरी में से खोजें..." oninput="showCats()">
+    <button class="btn-out" onclick="resetAll()">सभी दिखाएं</button>
   </div>
-    <div class="container" id="write-section">
-    <h2 class="section-title">✍️ अपना ज्ञान लिखें (300 Letters Knowledge Box)</h2>
-    <p class="section-sub">ऊपर हेडिंग डालें और 300 अक्षरों में अपनी रिसर्च या जानकारी लिखकर पब्लिश करें।</p>
-    <div class="write-box">
-      <input type="text" id="noteHeading" maxlength="60" placeholder="यहाँ अपनी हेडिंग (Heading) लिखें..." />
-      <textarea id="noteBody" rows="3" maxlength="300" placeholder="अपनी जानकारी लिखें (अधिकतम 300 अक्षर)..." oninput="updateCharCount()"></textarea>
-      <div class="char-count"><span id="charCount">0</span> / 300 अक्षर (Letters)</div>
-      <button class="btn" onclick="publishNote()">💾 पब्लिश करें</button>
-      <div class="notes-list" id="notesList"></div>
-    </div>
+  <div class="pills" id="catBox"></div>
+</div>
+
+<div class="container" id="sec-write">
+  <h2 class="sec-title">✍️ अपना ज्ञान लिखें (300 Letters Box)</h2>
+  <div class="box">
+    <input type="text" id="nHead" maxlength="60" placeholder="हेडिंग (Heading) लिखें...">
+    <textarea id="nText" rows="3" maxlength="300" placeholder="अपनी रिसर्च लिखें (अधिकतम 300 अक्षर)..." oninput="document.getElementById('cNum').innerText=this.value.length"></textarea>
+    <div style="text-align:right;font-size:.78rem;color:#94a3b8;margin-bottom:8px"><span id="cNum">0</span> / 300 अक्षर</div>
+    <button class="btn" onclick="addNote()">💾 पब्लिश करें</button>
+    <div id="noteList"></div>
   </div>
+</div>
 
-  <div class="container" id="about-section">
-    <h2 class="section-title">ℹ️ हमारे बारे में (About ResearchVault)</h2>
-    <div class="about-box">
-      <p><strong>ResearchVault क्यों बनाया गया है?</strong><br>
-      ResearchVault का मकसद छात्रों और जिज्ञासु पाठकों को <strong>UPSC, SSC, Railway</strong> जैसी परीक्षाओं के नोट्स और दुनिया के अनसुलझे रहस्यों (बरमूडा ट्रायंगल, कैलाश पर्वत, पिरामिड, ब्रह्मांड, AI और वनस्पति विज्ञान) पर गहरी रिसर्च फाइलें मात्र <strong>₹29</strong> में उपलब्ध कराना है।</p>
-    </div>
-
-    <h2 class="section-title" style="margin-top: 22px;">❓ अक्सर पूछे जाने वाले सवाल (FAQ)</h2>
-    <details>
-      <summary>1. PDF कैसे खरीदें और खोलें?</summary>
-      <p>हर PDF के नीचे दिए गए FamX QR कोड (8115391338@fam) पर ₹29 पेमेंट करें और "पेमेंट पूरा हो गया" बटन दबाकर अपनी फाइल खोलें।</p>
-    </details>
-    <details>
-      <summary>2. क्या कोई विज़िटर यहाँ PDF डाल सकता है?</summary>
-      <p>नहीं, PDF अपलोड करने का अधिकार केवल वेबसाइट मालिक (Admin) के पास है। विज़िटर केवल 300 अक्षरों वाले बॉक्स में अपनी जानकारी लिख सकते हैं।</p>
-    </details>
+<div class="container">
+  <div class="box">
+    <h3 style="color:#f59e0b;margin-bottom:6px">ℹ️ ResearchVault के बारे में (About Us)</h3>
+    <p style="font-size:.88rem;color:#94a3b8">ResearchVault का उद्देश्य छात्रों को UPSC, SSC, Railway के नोट्स और दुनिया के अनसुलझे रहस्यों (बरमूडा ट्रायंगल, कैलाश पर्वत, पिरामिड, ब्रह्मांड, AI, वनस्पति विज्ञान) पर गहरी रिसर्च फाइलें मात्र ₹29 में उपलब्ध कराना है।</p>
   </div>
+</div>
 
-  <!-- Payment Modal -->
-  <div class="modal" id="payModal">
-    <div class="modal-content" style="text-align: center;">
-      <span class="close-btn" onclick="closeModal('payModal')">&times;</span>
-      <h3 id="payTitle" style="color: var(--primary); margin-bottom: 6px;">PDF खरीदें</h3>
-      <p style="font-size: 0.88rem; color: var(--muted);">FamX QR कोड स्कैन करके <strong>₹29</strong> पेमेंट करें</p>
-      <img id="modalQR" src="" alt="FamX QR Scanner" style="width: 190px; height: 190px; background: #fff; padding: 8px; border-radius: 10px; margin: 12px auto; display: block;" />
-      <p style="font-weight: 800; color: var(--success); font-size: 1.2rem;">राशि: ₹29 मात्र</p>
-      <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;">FamX UPI: <strong>8115391338@fam</strong></p>
-      <a id="upiDeepLink" href="#" class="btn" style="display: block; text-decoration: none; margin-bottom: 10px;">📲 सीधे FamX / UPI ऐप से ₹29 दें</a>
-      <button class="btn-outline" style="width: 100%;" onclick="unlockPDF()">✅ पेमेंट हो गया (PDF खोलें)</button>
-    </div>
+<div class="modal" id="mPay">
+  <div class="m-body" style="text-align:center">
+    <span class="close" onclick="closeM('mPay')">&times;</span>
+    <h3 id="pTitle" style="color:#f59e0b;margin-bottom:6px">PDF खरीदें</h3>
+    <p style="font-size:.85rem;color:#94a3b8">FamX QR स्कैन करके <strong>₹29</strong> पेमेंट करें</p>
+    <img id="pQR" src="" style="width:180px;height:180px;background:#fff;padding:6px;border-radius:8px;margin:10px auto;display:block">
+    <div class="price">₹29 मात्र</div>
+    <p style="font-size:.8rem;color:#94a3b8;margin-bottom:10px">FamX UPI: <strong>8115391338@fam</strong></p>
+    <a id="pLink" href="#" class="btn" style="display:block;text-decoration:none;margin-bottom:8px">📲 सीधे FamX / UPI ऐप से ₹29 दें</a>
+    <button class="btn-out" style="width:100%" onclick="openUnlocked()">✅ पेमेंट हो गया (PDF खोलें)</button>
   </div>
+</div>
 
-  <!-- Admin Upload Modal (Only for Owner) -->
-  <div class="modal" id="adminModal">
-    <div class="modal-content">
-      <span class="close-btn" onclick="closeModal('adminModal')">&times;</span>
-      <h3 style="color: var(--primary); margin-bottom: 8px;">🔐 सिर्फ Admin PDF अपलोड पैनल</h3>
-      <div id="adminLoginBox">
-        <p style="font-size: 0.86rem; color: var(--muted);">यहाँ से केवल आप (Admin) नया PDF डाल सकते हैं।</p>
-        <input type="password" id="adminPin" placeholder="Admin PIN डालें (PIN: 8115)" />
-        <button class="btn" style="width: 100%;" onclick="verifyAdmin()">लॉगिन करें</button>
-      </div>
-      <div id="adminUploadForm" style="display: none;">
-        <label>PDF का शीर्षक (Title):</label>
-        <input type="text" id="newTitle" placeholder="जैसे: UPSC History Master Notes" />
-        <label>कैटेगरी (Category):</label>
-        <input type="text" id="newCategory" placeholder="जैसे: UPSC / Space / Mystery" />
-        <label>संक्षिप्त जानकारी (Description):</label>
-        <textarea id="newDesc" rows="2" placeholder="इस PDF में क्या खास है..."></textarea>
-        <label>अपने फोन/कंप्यूटर से PDF फाइल चुनें:</label>
-        <input type="file" id="newPdfFile" accept="application/pdf" />
-        <label>या PDF का Google Drive लिंक डालें (हमेशा के लिए सेव रखने हेतु):</label>
-        <input type="text" id="newPdfLink" placeholder="https://google.com..." />
-        <p style="font-size: 0.8rem; color: var(--success); margin-bottom: 10px;">* ₹29 की कीमत और आपका FamX QR कोड अपने-आप लग जाएगा।</p>
-        <button class="btn" style="width: 100%;" onclick="addNewPDF()">🚀 वेबसाइट पर PDF लाइव करें</button>
-      </div>
+<div class="modal" id="mAdmin">
+  <div class="m-body">
+    <span class="close" onclick="closeM('mAdmin')">&times;</span>
+    <h3 style="color:#f59e0b;margin-bottom:8px">🔐 सिर्फ Admin PDF अपलोड</h3>
+    <div id="aLogin">
+      <p style="font-size:.84rem;color:#94a3b8">केवल आप (Admin) ही यहाँ नया PDF डाल सकते हैं।</p>
+      <input type="password" id="aPin" placeholder="Admin PIN डालें (PIN: 8115)">
+      <button class="btn" style="width:100%" onclick="checkPin()">लॉगिन करें</button>
+    </div>
+    <div id="aForm" style="display:none">
+      <input type="text" id="fTitle" placeholder="PDF का नाम (Title)">
+      <input type="text" id="fCat" placeholder="कैटेगरी (जैसे: UPSC / Space)">
+      <textarea id="fDesc" rows="2" placeholder="PDF के बारे में लिखें..."></textarea>
+      <label style="font-size:.8rem;color:#94a3b8">PDF फाइल चुनें:</label>
+      <input type="file" id="fFile" accept="application/pdf">
+      <input type="text" id="fUrl" placeholder="या Google Drive PDF लिंक डालें">
+      <button class="btn" style="width:100%" onclick="savePDF()">🚀 ₹29 और QR के साथ लाइव करें</button>
     </div>
   </div>
+</div>
 
-  <!-- Amazon / Flipkart Style Bottom Navigation -->
-  <nav class="bottom-nav">
-    <div class="nav-item active" onclick="scrollToSec('home-section', this)"><span>🏠</span>Home</div>
-    <div class="nav-item" onclick="focusSearch(this)"><span>🔍</span>Search</div>
-    <div class="nav-item" onclick="scrollToSec('categories-section', this)"><span>🗂️</span>150 Cat.</div>
-    <div class="nav-item" onclick="scrollToSec('write-section', this)"><span>✍️</span>300 Box</div>
-    <div class="nav-item" onclick="openAdmin(this)"><span>➕</span>Add PDF</div>
-  </nav>
+<a href="https://wa.me्ते!%20मैंने%20₹29%20का%20PDF%20पेमेंट%20किया%20है।" target="_blank" class="wa-btn">💬 WhatsApp रसीद भेजें</a>
 
-  <script>
-    const UPI_ID = "8115391338@fam";
-    const PRICE = "29";
-    const UPI_URL = "upi://pay?pa=" + UPI_ID + "&pn=ResearchVault&am=" + PRICE + "&cu=INR";
-    const QR_IMAGE_URL = "https://qrserver.com" + encodeURIComponent(UPI_URL);
+<nav class="b-nav">
+  <div class="n-item active" onclick="goSec('sec-home',this)"><span>🏠</span>Home</div>
+  <div class="n-item" onclick="goSearch(this)"><span>🔍</span>Search</div>
+  <div class="n-item" onclick="goSec('sec-cat',this)"><span>🗂️</span>150 Cat.</div>
+  <div class="n-item" onclick="goSec('sec-write',this)"><span>✍️</span>300 Box</div>
+  <div class="n-item" onclick="openAdm(this)"><span>➕</span>Add PDF</div>
+</nav>
 
-    const defaultPDFs = [
-      { id: 1, title: "UPSC & IAS सम्पूर्ण मास्टर रिसर्च नोट्स", category: "UPSC Civil Services", desc: "इतिहास, भूगोल, राजव्यवस्था और करंट अफेयर्स के सम्पूर्ण नोट्स।", link: "#upsc" },
-      { id: 2, title: "SSC CGL & Railway स्पेशल सिलेक्शन गाइड", category: "SSC & Railway", desc: "पिछले वर्षों के महत्वपूर्ण प्रश्न और शॉर्ट ट्रिक्स।", link: "#ssc" },
-      { id: 3, title: "बरमूडा ट्रायंगल का अनसुलझा रहस्य", category: "Bermuda Triangle", desc: "जहाजों और विमानों के गायब होने के पीछे का वैज्ञानिक सच।", link: "#bermuda" },
-      { id: 4, title: "कैलाश पर्वत: विज्ञान और आध्यात्म का रहस्य", category: "Mount Kailash", desc: "कैलाश पर्वत की अलौकिक शक्तियों और भूगोल पर गहरी रिसर्च।", link: "#kailash" },
-      { id: 5, title: "मिस्र के पिरामिड और प्राचीन तकनीक", category: "Egyptian Pyramids", desc: "हजारों साल पहले बिना आधुनिक मशीनों के कैसे बने पिरामिड?", link: "#pyramid" },
-      { id: 6, title: "ब्रह्मांड, ग्रह और ब्लैक होल की दुनिया", category: "Space & Universe", desc: "सौरमंडल, आकाशगंगा और ब्लैक होल से जुड़े रोचक तथ्य।", link: "#space" },
-      { id: 7, title: "आर्टिफिशियल इंटेलिजेंस (AI) और भविष्य", category: "Artificial Intelligence", desc: "AI कैसे बदल रहा है दुनिया और आने वाले कल की तकनीक।", link: "#ai" },
-      { id: 8, title: "पेड़-पौधों का गुप्त जीवन और औषधीय विज्ञान", category: "Plants & Botany", desc: "दुर्लभ वनस्पतियों और पौधों की संचार प्रणाली पर रिसर्च।", link: "#plants" }
-    ];
+<script>
+const UPI="8115391338@fam";
+const PAY_URL="upi://pay?pa="+UPI+"&pn=ResearchVault&am=29&cu=INR";
+const QR_URL="https://qrserver.com"+encodeURIComponent(PAY_URL);
 
-    let pdfList = JSON.parse(localStorage.getItem("rv_pdfs_v2")) || defaultPDFs;
-    let selectedPDF = null;
-
-    const baseTopics = [
-      "UPSC Civil Services", "SSC CGL & CHSL", "Railway NTPC & Group D", "Banking & IBPS", "NDA & CDS Defence",
-      "Bermuda Triangle", "Mount Kailash", "Egyptian Pyramids", "Space & Universe", "Black Holes",
-      "Planets & Solar System", "Artificial Intelligence", "Robotics", "Plants & Botany", "Medicinal Herbs",
-      "Ancient India", "World History", "Indian Polity", "Global Economy", "Human Psychology",
-      "Brain & Memory", "Quantum Physics", "Climate Change", "Ocean Mysteries", "Lost Civilizations",
-      "Time Travel Theories", "Aliens & UFO Research", "Geopolitics", "Stock Market Basics", "Cyber Security"
-    ];
-    const all150Categories = [];
-    for (let i = 1; i <= 150; i++) {
-      if (i <= baseTopics.length) {
-        all150Categories.push(baseTopics[i - 1]);
-      } else {
-        all150Categories.push(baseTopics[i % baseTopics.length] + " - Part " + Math.ceil(i / baseTopics.length));
-      }
-    }
-
-    function renderPDFs(list) {
-      const data = list || pdfList;
-      const grid = document.getElementById("pdfGrid");
-      grid.innerHTML = "";
-      if (data.length === 0) {
-        grid.innerHTML = "<p style='color:#94a3b8'>कोई PDF नहीं मिला। दूसरा शब्द खोजें।</p>";
-        return;
-      }
-      for (let i = 0; i < data.length; i++) {
-        const item = data[i];
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML =
-          '<div>' +
-            '<span class="tag">' + item.category + '</span>' +
-            '<h3>' + item.title + '</h3>' +
-            '<p>' + item.desc + '</p>' +
-          '</div>' +
-          '<div class="qr-box">' +
-            '<div class="price-tag">₹29 मात्र</div>' +
-            '<img src="' + QR_IMAGE_URL + '" alt="FamX QR" />' +
-            '<div class="upi-text">FamX UPI: <strong>' + UPI_ID + '</strong></div>' +
-            '<button class="btn" style="width:100%;" onclick="openPayModal(' + item.id + ')">⚡ ₹29 में खरीदें / QR बड़ा करें</button>' +
-          '</div>';
-        grid.appendChild(card);
-      }
-    }
-
-    function filterPDFs() {
-      const q = document.getElementById("mainSearch").value.toLowerCase();
-      const filtered = pdfList.filter(function(p) {
-        return p.title.toLowerCase().indexOf(q) !== -1 ||
-               p.category.toLowerCase().indexOf(q) !== -1 ||
-               p.desc.toLowerCase().indexOf(q) !== -1;
-      });
-      renderPDFs(filtered);
-    }
-
-    function resetFilter() {
-      document.getElementById("mainSearch").value = "";
-      document.getElementById("catSearch").value = "";
-      renderPDFs(pdfList);
-    }
-
-    function renderCategories() {
-      const q = document.getElementById("catSearch").value.toLowerCase();
-      const container = document.getElementById("categoryList");
-      container.innerHTML = "";
-      for (let i = 0; i < all150Categories.length; i++) {
-    // टूटे हुए हिस्से को ठीक करके सभी बटन और PDF बॉक्स चालू करने वाला पूरा कोड
-    for (let i = 0; i < all150Categories.length; i++) {
-      const cat = all150Categories[i];
-      if (cat.toLowerCase().indexOf(q) !== -1) {
-        const pill = document.createElement("div");
-        pill.className = "pill";
-        pill.textContent = (i + 1) + ". " + cat;
-        pill.onclick = function() {
-          document.getElementById("mainSearch").value = cat.split(" - ")[0];
-          filterPDFs();
-          document.getElementById("pdfs-section").scrollIntoView({ behavior: "smooth" });
-        };
-        container.appendChild(pill);
-      }
-    }
-  }
-
-  function openPayModal(id) {
-    selectedPDF = pdfList.find(function(p) { return p.id === id; });
-    if (!selectedPDF) return;
-    document.getElementById("payTitle").textContent = selectedPDF.title;
-    document.getElementById("modalQR").src = QR_IMAGE_URL;
-    document.getElementById("upiDeepLink").href = UPI_URL;
-    document.getElementById("payModal").style.display = "flex";
-  }
-
-  function unlockPDF() {
-    if (!selectedPDF) return;
-    if (selectedPDF.fileData) {
-      const win = window.open();
-      win.document.write('<iframe src="' + selectedPDF.fileData + '" frameborder="0" style="width:100%;height:100vh;"></iframe>');
-    } else if (selectedPDF.link && selectedPDF.link.charAt(0) !== "#") {
-      window.open(selectedPDF.link, "_blank");
-    } else {
-      alert("धन्यवाद! आपका ₹29 का भुगतान सत्यापित हो गया है।\n\n(नोट: जब आप 'Add PDF' से असली PDF फाइल या Google Drive लिंक डालेंगे, तो यहाँ क्लिक करते ही असली PDF खुल जाएगी।)");
-    }
-    closeModal("payModal");
-  }
-
-  function openAdmin(el) {
-    setActiveNav(el);
-    document.getElementById("adminModal").style.display = "flex";
-  }
-
-  function verifyAdmin() {
-    const pin = document.getElementById("adminPin").value.trim();
-    if (pin === "8115") {
-      document.getElementById("adminLoginBox").style.display = "none";
-      document.getElementById("adminUploadForm").style.display = "block";
-    } else {
-      alert("गलत PIN! कृपया सही PIN (8115) डालें।");
-    }
-  }
-
-  function addNewPDF() {
-    const title = document.getElementById("newTitle").value.trim();
-    const category = document.getElementById("newCategory").value.trim() || "General Research";
-    const desc = document.getElementById("newDesc").value.trim() || "विशेष रिसर्च फाइल - मात्र ₹29 में।";
-    const link = document.getElementById("newPdfLink").value.trim();
-    const fileInput = document.getElementById("newPdfFile");
-
-    if (!title) {
-      alert("कृपया PDF का शीर्षक (Title) लिखें।");
-      return;
-    }
-
-    const saveItem = function(fileData) {
-      const newItem = {
-        id: Date.now(),
-        title: title,
-        category: category,
-        desc: desc,
-        link: link || "#uploaded",
-        fileData: fileData
-      };
-      pdfList.unshift(newItem);
-      try {
-        localStorage.setItem("rv_pdfs_v2", JSON.stringify(pdfList));
-      } catch (e) {
-        alert("फाइल बड़ी होने के कारण यह अभी दिखेगी। स्थायी रखने के लिए Google Drive लिंक डालें।");
-      }
-      renderPDFs(pdfList);
-      closeModal("adminModal");
-      alert("🎉 बधाई हो! आपका PDF ₹29 और FamX QR स्कैनर के साथ जुड़ गया है!");
-    };
-
-    if (fileInput.files && fileInput.files[0]) {
-      const reader = new FileReader();
-      reader.onload = function(e) { saveItem(e.target.result); };
-      reader.readAsDataURL(fileInput.files[0]);
-    } else {
-      saveItem(null);
-    }
-  }
-
-  let publicNotes = JSON.parse(localStorage.getItem("rv_notes_v2")) || [
-    { heading: "कैलाश पर्वत का रहस्य", text: "कैलाश पर्वत धरती का केंद्र माना जाता है। इसके आसपास समय की गति तेज महसूस होने के कई दावे किए गए हैं।" }
-  ];
-
-  function updateCharCount() {
-    document.getElementById("charCount").textContent = document.getElementById("noteBody").value.length;
-  }
-
-  function publishNote() {
-    const heading = document.getElementById("noteHeading").value.trim();
-    const text = document.getElementById("noteBody").value.trim();
-    if (!heading || !text) {
-      alert("कृपया हेडिंग और जानकारी दोनों लिखें।");
-      return;
-    }
-    publicNotes.unshift({ heading: heading, text: text });
-    localStorage.setItem("rv_notes_v2", JSON.stringify(publicNotes));
-    document.getElementById("noteHeading").value = "";
-    document.getElementById("noteBody").value = "";
-    updateCharCount();
-    renderNotes();
-  }
-
-  function renderNotes() {
-    const list = document.getElementById("notesList");
-    list.innerHTML = "";
-    for (let i = 0; i < publicNotes.length; i++) {
-      const n = publicNotes[i];
-      list.innerHTML +=
-        '<div class="note-item">' +
-          '<h4 style="color:#f59e0b; margin-bottom:4px;">📌 ' + n.heading + '</h4>' +
-          '<p style="font-size:0.9rem;">' + n.text + '</p>' +
-        '</div>';
-    }
-  }
-
-  function closeModal(id) { document.getElementById(id).style.display = "none"; }
-  function setActiveNav(el) {
-    document.querySelectorAll(".nav-item").forEach(function(n) { n.classList.remove("active"); });
-    if (el) el.classList.add("active");
-  }
-  function scrollToSec(id, el) {
-    setActiveNav(el);
-    document.getElementById(id).scrollIntoView({ behavior: "smooth" });
-  }
-  function focusSearch(el) {
-    setActiveNav(el);
-    const s = document.getElementById("mainSearch");
-    s.scrollIntoView({ behavior: "smooth" });
-    s.focus();
-  }
-
-  // पेज खुलते ही सारे PDF बॉक्स, 150 कैटेगरी और नोट्स लोड करें
-  renderPDFs(pdfList);
-  renderCategories();
-  renderNotes();
-</script>
-</body>
-</html>
-        <!-- Bonus: Floating WhatsApp Support & Trust Footer -->
-<style>
-  .wa-float {
-    position: fixed; bottom: 72px; right: 16px; background: #25D366; color: #fff;
-    padding: 10px 16px; border-radius: 30px; font-weight: 700; font-size: 0.85rem;
-    box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); z-index: 600; text-decoration: none;
-    display: flex; align-items: center; gap: 6px; transition: transform 0.2s;
-  }
-  .wa-float:hover { transform: scale(1.05); }
-  .rv-footer {
-    text-align: center; padding: 25px 15px 35px; border-top: 1px solid #243049;
-    margin-top: 30px; color: #94a3b8; font-size: 0.85rem;
-  }
-  .trust-strip {
-    display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;
-    margin-bottom: 14px; color: #f59e0b; font-weight: 700; font-size: 0.88rem;
-  }
-</style>
-
-<a href="https://wa.me्ते!%20मैंने%20ResearchVault%20पर%20₹29%20का%20PDF%20पेमेंट%20किया%20है।" target="_blank" class="wa-float">
-  💬 WhatsApp मदद / रसीद भेजें
-</a>
-
-<footer class="rv-footer">
-  <div class="trust-strip">
-    <span>✅ 5,000+ संतुष्ट पाठक</span>
-    <span>⚡ तुरंत PDF डिलीवरी</span>
-    <span>🔒 सुरक्षित FamX UPI (8115391338@fam)</span>
-  </div>
-  <p>© 2026 <strong>ResearchVault</strong> — ज्ञान की कोई सीमा नहीं। सभी अधिकार सुरक्षित।</p>
-</footer>
+let pdfs=JSON.parse(localStorage.getItem("rv_data"))||[
+  {id:1,t:"UPSC & IAS सम्पूर्ण मास्टर रिसर्च नोट्स",c:"UPSC Civil Services",d:"इतिहास, भूगोल, राजव्यवस्था और करंट अफेयर्स का निचोड़।",u:"#"},
+  {id:2,t:"SSC CGL & Railway स्पेशल सिलेक्शन गाइड",c:"SSC & Railway",d:"पिछले वर्षों के महत्वपूर्ण प्रश्न और शॉर्ट ट्रिक्स।",u:"#"},
+  {id:3,t:"बरमूडा ट्रायंगल का अनसुलझा रहस्य",c:"Bermuda Triangle",d:"जहाजों और विमानों के गायब होने के पीछे का वैज्ञानिक सच।",u:"#"},
+  
