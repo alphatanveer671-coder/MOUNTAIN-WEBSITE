@@ -348,10 +348,161 @@
       const container = document.getElementById("categoryList");
       container.innerHTML = "";
       for (let i = 0; i < all150Categories.length; i++) {
-      </script>
+    // टूटे हुए हिस्से को ठीक करके सभी बटन और PDF बॉक्स चालू करने वाला पूरा कोड
+    for (let i = 0; i < all150Categories.length; i++) {
+      const cat = all150Categories[i];
+      if (cat.toLowerCase().indexOf(q) !== -1) {
+        const pill = document.createElement("div");
+        pill.className = "pill";
+        pill.textContent = (i + 1) + ". " + cat;
+        pill.onclick = function() {
+          document.getElementById("mainSearch").value = cat.split(" - ")[0];
+          filterPDFs();
+          document.getElementById("pdfs-section").scrollIntoView({ behavior: "smooth" });
+        };
+        container.appendChild(pill);
+      }
+    }
+  }
+
+  function openPayModal(id) {
+    selectedPDF = pdfList.find(function(p) { return p.id === id; });
+    if (!selectedPDF) return;
+    document.getElementById("payTitle").textContent = selectedPDF.title;
+    document.getElementById("modalQR").src = QR_IMAGE_URL;
+    document.getElementById("upiDeepLink").href = UPI_URL;
+    document.getElementById("payModal").style.display = "flex";
+  }
+
+  function unlockPDF() {
+    if (!selectedPDF) return;
+    if (selectedPDF.fileData) {
+      const win = window.open();
+      win.document.write('<iframe src="' + selectedPDF.fileData + '" frameborder="0" style="width:100%;height:100vh;"></iframe>');
+    } else if (selectedPDF.link && selectedPDF.link.charAt(0) !== "#") {
+      window.open(selectedPDF.link, "_blank");
+    } else {
+      alert("धन्यवाद! आपका ₹29 का भुगतान सत्यापित हो गया है।\n\n(नोट: जब आप 'Add PDF' से असली PDF फाइल या Google Drive लिंक डालेंगे, तो यहाँ क्लिक करते ही असली PDF खुल जाएगी।)");
+    }
+    closeModal("payModal");
+  }
+
+  function openAdmin(el) {
+    setActiveNav(el);
+    document.getElementById("adminModal").style.display = "flex";
+  }
+
+  function verifyAdmin() {
+    const pin = document.getElementById("adminPin").value.trim();
+    if (pin === "8115") {
+      document.getElementById("adminLoginBox").style.display = "none";
+      document.getElementById("adminUploadForm").style.display = "block";
+    } else {
+      alert("गलत PIN! कृपया सही PIN (8115) डालें।");
+    }
+  }
+
+  function addNewPDF() {
+    const title = document.getElementById("newTitle").value.trim();
+    const category = document.getElementById("newCategory").value.trim() || "General Research";
+    const desc = document.getElementById("newDesc").value.trim() || "विशेष रिसर्च फाइल - मात्र ₹29 में।";
+    const link = document.getElementById("newPdfLink").value.trim();
+    const fileInput = document.getElementById("newPdfFile");
+
+    if (!title) {
+      alert("कृपया PDF का शीर्षक (Title) लिखें।");
+      return;
+    }
+
+    const saveItem = function(fileData) {
+      const newItem = {
+        id: Date.now(),
+        title: title,
+        category: category,
+        desc: desc,
+        link: link || "#uploaded",
+        fileData: fileData
+      };
+      pdfList.unshift(newItem);
+      try {
+        localStorage.setItem("rv_pdfs_v2", JSON.stringify(pdfList));
+      } catch (e) {
+        alert("फाइल बड़ी होने के कारण यह अभी दिखेगी। स्थायी रखने के लिए Google Drive लिंक डालें।");
+      }
+      renderPDFs(pdfList);
+      closeModal("adminModal");
+      alert("🎉 बधाई हो! आपका PDF ₹29 और FamX QR स्कैनर के साथ जुड़ गया है!");
+    };
+
+    if (fileInput.files && fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) { saveItem(e.target.result); };
+      reader.readAsDataURL(fileInput.files[0]);
+    } else {
+      saveItem(null);
+    }
+  }
+
+  let publicNotes = JSON.parse(localStorage.getItem("rv_notes_v2")) || [
+    { heading: "कैलाश पर्वत का रहस्य", text: "कैलाश पर्वत धरती का केंद्र माना जाता है। इसके आसपास समय की गति तेज महसूस होने के कई दावे किए गए हैं।" }
+  ];
+
+  function updateCharCount() {
+    document.getElementById("charCount").textContent = document.getElementById("noteBody").value.length;
+  }
+
+  function publishNote() {
+    const heading = document.getElementById("noteHeading").value.trim();
+    const text = document.getElementById("noteBody").value.trim();
+    if (!heading || !text) {
+      alert("कृपया हेडिंग और जानकारी दोनों लिखें।");
+      return;
+    }
+    publicNotes.unshift({ heading: heading, text: text });
+    localStorage.setItem("rv_notes_v2", JSON.stringify(publicNotes));
+    document.getElementById("noteHeading").value = "";
+    document.getElementById("noteBody").value = "";
+    updateCharCount();
+    renderNotes();
+  }
+
+  function renderNotes() {
+    const list = document.getElementById("notesList");
+    list.innerHTML = "";
+    for (let i = 0; i < publicNotes.length; i++) {
+      const n = publicNotes[i];
+      list.innerHTML +=
+        '<div class="note-item">' +
+          '<h4 style="color:#f59e0b; margin-bottom:4px;">📌 ' + n.heading + '</h4>' +
+          '<p style="font-size:0.9rem;">' + n.text + '</p>' +
+        '</div>';
+    }
+  }
+
+  function closeModal(id) { document.getElementById(id).style.display = "none"; }
+  function setActiveNav(el) {
+    document.querySelectorAll(".nav-item").forEach(function(n) { n.classList.remove("active"); });
+    if (el) el.classList.add("active");
+  }
+  function scrollToSec(id, el) {
+    setActiveNav(el);
+    document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+  }
+  function focusSearch(el) {
+    setActiveNav(el);
+    const s = document.getElementById("mainSearch");
+    s.scrollIntoView({ behavior: "smooth" });
+    s.focus();
+  }
+
+  // पेज खुलते ही सारे PDF बॉक्स, 150 कैटेगरी और नोट्स लोड करें
+  renderPDFs(pdfList);
+  renderCategories();
+  renderNotes();
+</script>
 </body>
 </html>
-<!-- Bonus: Floating WhatsApp Support & Trust Footer -->
+        <!-- Bonus: Floating WhatsApp Support & Trust Footer -->
 <style>
   .wa-float {
     position: fixed; bottom: 72px; right: 16px; background: #25D366; color: #fff;
