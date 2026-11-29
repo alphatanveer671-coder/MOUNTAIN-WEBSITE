@@ -8,7 +8,6 @@
     :root {
       --bg: #0b0f19;
       --card: #131a2a;
-      --card-hover: #1a2338;
       --primary: #f59e0b;
       --primary-dark: #d97706;
       --accent: #38bdf8;
@@ -18,41 +17,44 @@
       --success: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; line-height: 1.6; }
-    a { text-decoration: none; color: inherit; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; line-height: 1.6; }
 
-    /* Header */
+    /* Top Header */
     header {
-      background: rgba(11, 15, 25, 0.95);
+      background: rgba(11, 15, 25, 0.96);
       border-bottom: 1px solid var(--border);
-      padding: 15px 20px;
+      padding: 14px 18px;
       position: sticky; top: 0; z-index: 100;
       display: flex; justify-content: space-between; align-items: center;
       backdrop-filter: blur(10px);
     }
-    .logo { font-size: 1.4rem; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; }
+    .logo { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
     .logo span { color: var(--text); }
-    .badge-upi { background: rgba(245, 158, 11, 0.15); color: var(--primary); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; border: 1px solid rgba(245, 158, 11, 0.3); }
-
-    /* Hero */
-    .hero {
-      text-align: center; padding: 50px 20px 35px;
-      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+    .badge-upi {
+      background: rgba(245, 158, 11, 0.15); color: var(--primary);
+      padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid rgba(245, 158, 11, 0.35);
     }
-    .hero h1 { font-size: 2.2rem; margin-bottom: 12px; line-height: 1.25; }
+
+    /* Hero & Search */
+    .hero {
+      text-align: center; padding: 40px 18px 28px;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 75%);
+    }
+    .hero h1 { font-size: 2rem; margin-bottom: 10px; line-height: 1.25; }
     .hero h1 span { color: var(--primary); }
-    .hero p { color: var(--muted); max-width: 650px; margin: 0 auto 25px; font-size: 1rem; }
+    .hero p { color: var(--muted); max-width: 650px; margin: 0 auto 20px; font-size: 0.96rem; }
     .search-box {
       max-width: 600px; margin: 0 auto; display: flex; gap: 8px;
       background: var(--card); padding: 8px; border-radius: 12px; border: 1px solid var(--border);
     }
     .search-box input {
       flex: 1; background: transparent; border: none; color: var(--text);
-      padding: 10px; font-size: 1rem; outline: none;
+      padding: 10px; font-size: 0.98rem; outline: none;
     }
     .btn {
       background: var(--primary); color: #000; font-weight: 700; border: none;
-      padding: 10px 18px; border-radius: 8px; cursor: pointer; transition: 0.2s;
+      padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 0.92rem;
     }
     .btn:hover { background: var(--primary-dark); }
     .btn-outline {
@@ -60,147 +62,323 @@
       padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
     }
 
-    /* Container & Sections */
-    .container { max-width: 1150px; margin: 0 auto; padding: 25px 18px; }
-    .section-title { font-size: 1.5rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
-    .section-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
+    /* Container & Titles */
+    .container { max-width: 1150px; margin: 0 auto; padding: 22px 16px; }
+    .section-title { font-size: 1.4rem; margin-bottom: 6px; }
+    .section-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
 
-    /* PDF Cards Grid */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+    /* PDF Cards & QR Box */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 18px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
-      transition: transform 0.2s, border-color 0.2s;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .card:hover { transform: translateY(-4px); border-color: var(--primary); }
     .tag {
-      display: inline-block; background: rgba(56, 189, 248, 0.12); color: var(--accent);
-      font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-bottom: 10px;
+      display: inline-block; background: rgba(56, 189, 248, 0.14); color: var(--accent);
+      font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-bottom: 8px;
     }
-    .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
-    .card p { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
-
-    /* QR Box inside every card */
+    .card h3 { font-size: 1.1rem; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 0.86rem; margin-bottom: 12px; }
     .qr-box {
       background: #0f172a; border: 1px dashed var(--primary); border-radius: 10px;
-      padding: 12px; text-align: center; margin-top: 10px;
+      padding: 12px; text-align: center;
     }
-    .qr-box img { width: 120px; height: 120px; border-radius: 8px; background: #fff; padding: 5px; margin: 6px auto; display: block; }
-    .price-tag { font-size: 1.25rem; font-weight: 800; color: var(--success); }
-    .upi-text { font-size: 0.78rem; color: var(--muted); word-break: break-all; margin-bottom: 8px; }
+    .price-tag { font-size: 1.2rem; font-weight: 800; color: var(--success); }
+    .qr-box img {
+      width: 130px; height: 130px; border-radius: 8px; background: #fff;
+      padding: 5px; margin: 8px auto; display: block;
+    }
+    .upi-text { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
 
     /* 150 Categories */
-    .cat-controls { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
-    .cat-controls input, .cat-controls select {
+    .cat-controls { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .cat-controls input {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
       padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; flex: 1; min-width: 220px;
     }
     .cat-pills {
       display: flex; flex-wrap: wrap; gap: 8px; max-height: 210px; overflow-y: auto;
-      background: var(--card); padding: 15px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); padding: 14px; border-radius: 12px; border: 1px solid var(--border);
     }
     .pill {
       background: #1e293b; color: var(--text); padding: 6px 12px; border-radius: 20px;
-      font-size: 0.82rem; cursor: pointer; border: 1px solid transparent; transition: 0.2s;
+      font-size: 0.8rem; cursor: pointer; border: 1px solid transparent;
     }
-    .pill:hover, .pill.active { border-color: var(--primary); color: var(--primary); }
+    .pill:hover { border-color: var(--primary); color: var(--primary); }
 
-    /* 300 Letters Knowledge Box */
-    .write-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
-    }
+    /* 300 Letters Box */
+    .write-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
     .write-box input, .write-box textarea {
       width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
-      padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.95rem;
+      padding: 11px; border-radius: 8px; margin-bottom: 10px; font-size: 0.94rem;
     }
-    .char-count { text-align: right; font-size: 0.82rem; color: var(--muted); margin-top: -8px; margin-bottom: 10px; }
-    .notes-list { margin-top: 20px; display: grid; gap: 12px; }
-    .note-item { background: #0f172a; padding: 14px; border-radius: 10px; border-left: 3px solid var(--accent); }
+    .char-count { text-align: right; font-size: 0.8rem; color: var(--muted); margin-top: -6px; margin-bottom: 10px; }
+    .notes-list { margin-top: 16px; display: grid; gap: 10px; }
+    .note-item { background: #0f172a; padding: 12px; border-radius: 10px; border-left: 3px solid var(--accent); }
 
     /* About & FAQ */
-    .about-box { background: var(--card); padding: 22px; border-radius: 14px; border: 1px solid var(--border); }
-    details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .about-box { background: var(--card); padding: 20px; border-radius: 14px; border: 1px solid var(--border); }
+    details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 13px; margin-bottom: 10px; }
     summary { font-weight: 700; cursor: pointer; color: var(--primary); }
-    details p { margin-top: 8px; color: var(--muted); font-size: 0.92rem; }
+    details p { margin-top: 8px; color: var(--muted); font-size: 0.9rem; }
 
-    /* Modal (Admin & Payment) */
+    /* Modals */
     .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
       z-index: 999; justify-content: center; align-items: center; padding: 15px;
     }
     .modal-content {
       background: var(--card); border: 1px solid var(--primary); border-radius: 14px;
-      max-width: 450px; width: 100%; padding: 22px; position: relative; max-height: 90vh; overflow-y: auto;
+      max-width: 440px; width: 100%; padding: 20px; position: relative; max-height: 90vh; overflow-y: auto;
     }
-    .close-btn { position: absolute; top: 12px; right: 15px; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
-    .modal input, .modal textarea, .modal select {
+    .close-btn { position: absolute; top: 10px; right: 14px; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
+    .modal input, .modal textarea {
       width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
-      padding: 10px; border-radius: 8px; margin: 8px 0 14px;
+      padding: 10px; border-radius: 8px; margin: 6px 0 12px;
     }
 
-    /* Amazon / Flipkart Style Bottom Navigation Bar */
+    /* Amazon / Flipkart Style Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a;
       border-top: 1px solid var(--border); display: flex; justify-content: space-around;
       padding: 8px 0; z-index: 500;
     }
     .nav-item {
-      display: flex; flex-direction: column; align-items: center; font-size: 0.75rem;
-      color: var(--muted); cursor: pointer; transition: 0.2s;
+      display: flex; flex-direction: column; align-items: center; font-size: 0.74rem;
+      color: var(--muted); cursor: pointer; font-weight: 600;
     }
     .nav-item span { font-size: 1.25rem; margin-bottom: 2px; }
-    .nav-item:hover, .nav-item.active { color: var(--primary); }
+    .nav-item.active, .nav-item:hover { color: var(--primary); }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
   <header>
     <div class="logo">RESEARCH<span>VAULT</span></div>
     <div class="badge-upi">⚡ हर PDF सिर्फ ₹29</div>
   </header>
 
-  <!-- Hero Section -->
   <section class="hero" id="home-section">
     <h1>ज्ञान की दुनिया: <span>Deep Research & Exam PDFs</span></h1>
-    <p>UPSC, SSC, Railway, बरमूडा ट्रायंगल, कैलाश पर्वत, पिरामिड, ब्रह्मांड, AI और पेड़-पौधों से जुड़ी खास रिसर्च फाइलें तुरंत खरीदें और पढ़ें।</p>
+    <p>UPSC, SSC, Railway, बरमूडा ट्रायंगल, कैलाश पर्वत, पिरामिड, ब्रह्मांड, AI और पेड़-पौधों से जुड़ी खास रिसर्च फाइलें तुरंत खरीदें।</p>
     <div class="search-box">
-      <input type="text" id="mainSearch" placeholder="खोजें: UPSC, Bermuda Triangle, Kailash, AI, Universe..." onkeyup="filterPDFs()" />
+      <input type="text" id="mainSearch" placeholder="खोजें: UPSC, Bermuda, Kailash, AI, Universe..." onkeyup="filterPDFs()" />
       <button class="btn" onclick="filterPDFs()">खोजें</button>
     </div>
   </section>
 
-  <!-- PDF Store Section -->
   <div class="container" id="pdfs-section">
     <h2 class="section-title">📚 सभी रिसर्च और एग्जाम PDFs (सिर्फ ₹29)</h2>
-    <p class="section-sub">किसी भी फाइल के नीचे दिए गए FamX QR कोड को स्कैन करके ₹29 पेमेंट करें और तुरंत PDF प्राप्त करें।</p>
+    <p class="section-sub">हर फाइल के नीचे FamX QR कोड लगा है। ₹29 स्कैन करें और तुरंत PDF खोलें।</p>
     <div class="grid" id="pdfGrid"></div>
   </div>
 
-  <!-- 150 Research Categories -->
   <div class="container" id="categories-section">
-    <h2 class="section-title">🗂️ 150 रिसर्च कैटेगरी (Explore 150 Categories)</h2>
-    <p class="section-sub">अपनी पसंद की कैटेगरी चुनें या नीचे सर्च करके टॉपिक फिल्टर करें।</p>
+    <h2 class="section-title">🗂️ 150 रिसर्च कैटेगरी (150 Categories)</h2>
+    <p class="section-sub">अपनी पसंद की कैटेगरी पर क्लिक करें या खोजें।</p>
     <div class="cat-controls">
-      <input type="text" id="catSearch" placeholder="150 कैटेगरी में से खोजें (जैसे: UPSC, Space, Plants)..." onkeyup="renderCategories()" />
+      <input type="text" id="catSearch" placeholder="150 कैटेगरी में से खोजें..." onkeyup="renderCategories()" />
       <button class="btn-outline" onclick="resetFilter()">सभी PDF दिखाएं</button>
     </div>
     <div class="cat-pills" id="categoryList"></div>
   </div>
-
-  <!-- 300 Letters Public Research Box -->
-  <div class="container" id="write-section">
+    <div class="container" id="write-section">
     <h2 class="section-title">✍️ अपना ज्ञान लिखें (300 Letters Knowledge Box)</h2>
-    <p class="section-sub">अगर आपके पास कोई खास रिसर्च या जानकारी है, तो ऊपर हेडिंग डालें और 300 अक्षरों में यहाँ लिखें।</p>
+    <p class="section-sub">ऊपर हेडिंग डालें और 300 अक्षरों में अपनी रिसर्च या जानकारी लिखकर पब्लिश करें।</p>
     <div class="write-box">
       <input type="text" id="noteHeading" maxlength="60" placeholder="यहाँ अपनी हेडिंग (Heading) लिखें..." />
-      <textarea id="noteBody" rows="3" maxlength="300" placeholder="अपनी रिसर्च या जानकारी लिखें (अधिकतम 300 अक्षर)..." oninput="updateCharCount()"></textarea>
+      <textarea id="noteBody" rows="3" maxlength="300" placeholder="अपनी जानकारी लिखें (अधिकतम 300 अक्षर)..." oninput="updateCharCount()"></textarea>
       <div class="char-count"><span id="charCount">0</span> / 300 अक्षर (Letters)</div>
       <button class="btn" onclick="publishNote()">💾 पब्लिश करें</button>
       <div class="notes-list" id="notesList"></div>
     </div>
   </div>
 
-  <!-- About Us & FAQ -->
   <div class="container" id="about-section">
-    
+    <h2 class="section-title">ℹ️ हमारे बारे में (About ResearchVault)</h2>
+    <div class="about-box">
+      <p><strong>ResearchVault क्यों बनाया गया है?</strong><br>
+      ResearchVault का मकसद छात्रों और जिज्ञासु पाठकों को <strong>UPSC, SSC, Railway</strong> जैसी परीक्षाओं के नोट्स और दुनिया के अनसुलझे रहस्यों (बरमूडा ट्रायंगल, कैलाश पर्वत, पिरामिड, ब्रह्मांड, AI और वनस्पति विज्ञान) पर गहरी रिसर्च फाइलें मात्र <strong>₹29</strong> में उपलब्ध कराना है।</p>
+    </div>
+
+    <h2 class="section-title" style="margin-top: 22px;">❓ अक्सर पूछे जाने वाले सवाल (FAQ)</h2>
+    <details>
+      <summary>1. PDF कैसे खरीदें और खोलें?</summary>
+      <p>हर PDF के नीचे दिए गए FamX QR कोड (8115391338@fam) पर ₹29 पेमेंट करें और "पेमेंट पूरा हो गया" बटन दबाकर अपनी फाइल खोलें।</p>
+    </details>
+    <details>
+      <summary>2. क्या कोई विज़िटर यहाँ PDF डाल सकता है?</summary>
+      <p>नहीं, PDF अपलोड करने का अधिकार केवल वेबसाइट मालिक (Admin) के पास है। विज़िटर केवल 300 अक्षरों वाले बॉक्स में अपनी जानकारी लिख सकते हैं।</p>
+    </details>
+  </div>
+
+  <!-- Payment Modal -->
+  <div class="modal" id="payModal">
+    <div class="modal-content" style="text-align: center;">
+      <span class="close-btn" onclick="closeModal('payModal')">&times;</span>
+      <h3 id="payTitle" style="color: var(--primary); margin-bottom: 6px;">PDF खरीदें</h3>
+      <p style="font-size: 0.88rem; color: var(--muted);">FamX QR कोड स्कैन करके <strong>₹29</strong> पेमेंट करें</p>
+      <img id="modalQR" src="" alt="FamX QR Scanner" style="width: 190px; height: 190px; background: #fff; padding: 8px; border-radius: 10px; margin: 12px auto; display: block;" />
+      <p style="font-weight: 800; color: var(--success); font-size: 1.2rem;">राशि: ₹29 मात्र</p>
+      <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;">FamX UPI: <strong>8115391338@fam</strong></p>
+      <a id="upiDeepLink" href="#" class="btn" style="display: block; text-decoration: none; margin-bottom: 10px;">📲 सीधे FamX / UPI ऐप से ₹29 दें</a>
+      <button class="btn-outline" style="width: 100%;" onclick="unlockPDF()">✅ पेमेंट हो गया (PDF खोलें)</button>
+    </div>
+  </div>
+
+  <!-- Admin Upload Modal (Only for Owner) -->
+  <div class="modal" id="adminModal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('adminModal')">&times;</span>
+      <h3 style="color: var(--primary); margin-bottom: 8px;">🔐 सिर्फ Admin PDF अपलोड पैनल</h3>
+      <div id="adminLoginBox">
+        <p style="font-size: 0.86rem; color: var(--muted);">यहाँ से केवल आप (Admin) नया PDF डाल सकते हैं।</p>
+        <input type="password" id="adminPin" placeholder="Admin PIN डालें (PIN: 8115)" />
+        <button class="btn" style="width: 100%;" onclick="verifyAdmin()">लॉगिन करें</button>
+      </div>
+      <div id="adminUploadForm" style="display: none;">
+        <label>PDF का शीर्षक (Title):</label>
+        <input type="text" id="newTitle" placeholder="जैसे: UPSC History Master Notes" />
+        <label>कैटेगरी (Category):</label>
+        <input type="text" id="newCategory" placeholder="जैसे: UPSC / Space / Mystery" />
+        <label>संक्षिप्त जानकारी (Description):</label>
+        <textarea id="newDesc" rows="2" placeholder="इस PDF में क्या खास है..."></textarea>
+        <label>अपने फोन/कंप्यूटर से PDF फाइल चुनें:</label>
+        <input type="file" id="newPdfFile" accept="application/pdf" />
+        <label>या PDF का Google Drive लिंक डालें (हमेशा के लिए सेव रखने हेतु):</label>
+        <input type="text" id="newPdfLink" placeholder="https://google.com..." />
+        <p style="font-size: 0.8rem; color: var(--success); margin-bottom: 10px;">* ₹29 की कीमत और आपका FamX QR कोड अपने-आप लग जाएगा।</p>
+        <button class="btn" style="width: 100%;" onclick="addNewPDF()">🚀 वेबसाइट पर PDF लाइव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Amazon / Flipkart Style Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="scrollToSec('home-section', this)"><span>🏠</span>Home</div>
+    <div class="nav-item" onclick="focusSearch(this)"><span>🔍</span>Search</div>
+    <div class="nav-item" onclick="scrollToSec('categories-section', this)"><span>🗂️</span>150 Cat.</div>
+    <div class="nav-item" onclick="scrollToSec('write-section', this)"><span>✍️</span>300 Box</div>
+    <div class="nav-item" onclick="openAdmin(this)"><span>➕</span>Add PDF</div>
+  </nav>
+
+  <script>
+    const UPI_ID = "8115391338@fam";
+    const PRICE = "29";
+    const UPI_URL = "upi://pay?pa=" + UPI_ID + "&pn=ResearchVault&am=" + PRICE + "&cu=INR";
+    const QR_IMAGE_URL = "https://qrserver.com" + encodeURIComponent(UPI_URL);
+
+    const defaultPDFs = [
+      { id: 1, title: "UPSC & IAS सम्पूर्ण मास्टर रिसर्च नोट्स", category: "UPSC Civil Services", desc: "इतिहास, भूगोल, राजव्यवस्था और करंट अफेयर्स के सम्पूर्ण नोट्स।", link: "#upsc" },
+      { id: 2, title: "SSC CGL & Railway स्पेशल सिलेक्शन गाइड", category: "SSC & Railway", desc: "पिछले वर्षों के महत्वपूर्ण प्रश्न और शॉर्ट ट्रिक्स।", link: "#ssc" },
+      { id: 3, title: "बरमूडा ट्रायंगल का अनसुलझा रहस्य", category: "Bermuda Triangle", desc: "जहाजों और विमानों के गायब होने के पीछे का वैज्ञानिक सच।", link: "#bermuda" },
+      { id: 4, title: "कैलाश पर्वत: विज्ञान और आध्यात्म का रहस्य", category: "Mount Kailash", desc: "कैलाश पर्वत की अलौकिक शक्तियों और भूगोल पर गहरी रिसर्च।", link: "#kailash" },
+      { id: 5, title: "मिस्र के पिरामिड और प्राचीन तकनीक", category: "Egyptian Pyramids", desc: "हजारों साल पहले बिना आधुनिक मशीनों के कैसे बने पिरामिड?", link: "#pyramid" },
+      { id: 6, title: "ब्रह्मांड, ग्रह और ब्लैक होल की दुनिया", category: "Space & Universe", desc: "सौरमंडल, आकाशगंगा और ब्लैक होल से जुड़े रोचक तथ्य।", link: "#space" },
+      { id: 7, title: "आर्टिफिशियल इंटेलिजेंस (AI) और भविष्य", category: "Artificial Intelligence", desc: "AI कैसे बदल रहा है दुनिया और आने वाले कल की तकनीक।", link: "#ai" },
+      { id: 8, title: "पेड़-पौधों का गुप्त जीवन और औषधीय विज्ञान", category: "Plants & Botany", desc: "दुर्लभ वनस्पतियों और पौधों की संचार प्रणाली पर रिसर्च।", link: "#plants" }
+    ];
+
+    let pdfList = JSON.parse(localStorage.getItem("rv_pdfs_v2")) || defaultPDFs;
+    let selectedPDF = null;
+
+    const baseTopics = [
+      "UPSC Civil Services", "SSC CGL & CHSL", "Railway NTPC & Group D", "Banking & IBPS", "NDA & CDS Defence",
+      "Bermuda Triangle", "Mount Kailash", "Egyptian Pyramids", "Space & Universe", "Black Holes",
+      "Planets & Solar System", "Artificial Intelligence", "Robotics", "Plants & Botany", "Medicinal Herbs",
+      "Ancient India", "World History", "Indian Polity", "Global Economy", "Human Psychology",
+      "Brain & Memory", "Quantum Physics", "Climate Change", "Ocean Mysteries", "Lost Civilizations",
+      "Time Travel Theories", "Aliens & UFO Research", "Geopolitics", "Stock Market Basics", "Cyber Security"
+    ];
+    const all150Categories = [];
+    for (let i = 1; i <= 150; i++) {
+      if (i <= baseTopics.length) {
+        all150Categories.push(baseTopics[i - 1]);
+      } else {
+        all150Categories.push(baseTopics[i % baseTopics.length] + " - Part " + Math.ceil(i / baseTopics.length));
+      }
+    }
+
+    function renderPDFs(list) {
+      const data = list || pdfList;
+      const grid = document.getElementById("pdfGrid");
+      grid.innerHTML = "";
+      if (data.length === 0) {
+        grid.innerHTML = "<p style='color:#94a3b8'>कोई PDF नहीं मिला। दूसरा शब्द खोजें।</p>";
+        return;
+      }
+      for (let i = 0; i < data.length; i++) {
+        const item = data[i];
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<div>' +
+            '<span class="tag">' + item.category + '</span>' +
+            '<h3>' + item.title + '</h3>' +
+            '<p>' + item.desc + '</p>' +
+          '</div>' +
+          '<div class="qr-box">' +
+            '<div class="price-tag">₹29 मात्र</div>' +
+            '<img src="' + QR_IMAGE_URL + '" alt="FamX QR" />' +
+            '<div class="upi-text">FamX UPI: <strong>' + UPI_ID + '</strong></div>' +
+            '<button class="btn" style="width:100%;" onclick="openPayModal(' + item.id + ')">⚡ ₹29 में खरीदें / QR बड़ा करें</button>' +
+          '</div>';
+        grid.appendChild(card);
+      }
+    }
+
+    function filterPDFs() {
+      const q = document.getElementById("mainSearch").value.toLowerCase();
+      const filtered = pdfList.filter(function(p) {
+        return p.title.toLowerCase().indexOf(q) !== -1 ||
+               p.category.toLowerCase().indexOf(q) !== -1 ||
+               p.desc.toLowerCase().indexOf(q) !== -1;
+      });
+      renderPDFs(filtered);
+    }
+
+    function resetFilter() {
+      document.getElementById("mainSearch").value = "";
+      document.getElementById("catSearch").value = "";
+      renderPDFs(pdfList);
+    }
+
+    function renderCategories() {
+      const q = document.getElementById("catSearch").value.toLowerCase();
+      const container = document.getElementById("categoryList");
+      container.innerHTML = "";
+      for (let i = 0; i < all150Categories.length; i++) {
+      </script>
+</body>
+</html>
+<!-- Bonus: Floating WhatsApp Support & Trust Footer -->
+<style>
+  .wa-float {
+    position: fixed; bottom: 72px; right: 16px; background: #25D366; color: #fff;
+    padding: 10px 16px; border-radius: 30px; font-weight: 700; font-size: 0.85rem;
+    box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); z-index: 600; text-decoration: none;
+    display: flex; align-items: center; gap: 6px; transition: transform 0.2s;
+  }
+  .wa-float:hover { transform: scale(1.05); }
+  .rv-footer {
+    text-align: center; padding: 25px 15px 35px; border-top: 1px solid #243049;
+    margin-top: 30px; color: #94a3b8; font-size: 0.85rem;
+  }
+  .trust-strip {
+    display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;
+    margin-bottom: 14px; color: #f59e0b; font-weight: 700; font-size: 0.88rem;
+  }
+</style>
+
+<a href="https://wa.me्ते!%20मैंने%20ResearchVault%20पर%20₹29%20का%20PDF%20पेमेंट%20किया%20है।" target="_blank" class="wa-float">
+  💬 WhatsApp मदद / रसीद भेजें
+</a>
+
+<footer class="rv-footer">
+  <div class="trust-strip">
+    <span>✅ 5,000+ संतुष्ट पाठक</span>
+    <span>⚡ तुरंत PDF डिलीवरी</span>
+    <span>🔒 सुरक्षित FamX UPI (8115391338@fam)</span>
+  </div>
+  <p>© 2026 <strong>ResearchVault</strong> — ज्ञान की कोई सीमा नहीं। सभी अधिकार सुरक्षित।</p>
+</footer>
