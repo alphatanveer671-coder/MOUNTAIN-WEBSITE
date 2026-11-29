@@ -2286,4 +2286,1920 @@ button {
 
 <!-- END OF PART 7 -->
   
+<!-- SUPABASE LIBRARY -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+/* =====================================
+   RESEARCHVAULT CONFIGURATION
+===================================== */
+
+const SUPABASE_URL = "https://arfwwwdonfedoexgqpdc.supabase.co";
+
+const SUPABASE_ANON_KEY = "sb_publishable_a-fTQO_O9v_nyWA9pQOu7w_gR_Gm4V5";
+
+const STORAGE_BUCKET = "research-pdfs";
+
+const PDF_TABLE = "research_pdfs";
+
+const PAYMENT_UPI_ID = "8115391338@fam";
+
+const PAYMENT_QR_IMAGE_URL = "https://yourimageshare.com/ib/aVqXdNzhde.jpg";
+
+
+/* =====================================
+   SUPABASE INITIALIZATION
+===================================== */
+
+let supabaseClient = null;
+
+let currentUser = null;
+
+let allPDFs = [];
+
+let selectedPDF = null;
+
+function initializeSupabase() {
+
+  if (
+    !window.supabase ||
+    !SUPABASE_URL.startsWith("https://") ||
+    SUPABASE_ANON_KEY.startsWith("YOUR_")
+  ) {
+    console.warn("Supabase configuration is incomplete.");
+    return false;
+  }
+
+  try {
+
+    supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    return true;
+
+  } catch (error) {
+
+    console.error("Supabase initialization error:", error);
+    return false;
+
+  }
+
+}
+
+
+/* =====================================
+   COMMON HELPERS
+===================================== */
+
+function getElement(id) {
+  return document.getElementById(id);
+}
+
+function showMessage(id, message, isError = false) {
+
+  const element = getElement(id);
+
+  if (!element) return;
+
+  element.textContent = message;
+
+  element.style.color = isError
+    ? "#b42318"
+    : "#16845b";
+
+}
+
+function normalizeText(value) {
+
+  return String(value || "")
+    .toLowerCase()
+    .trim();
+
+}
+
+
+/* =====================================
+   MOBILE NAVIGATION
+===================================== */
+
+const menuBtn = getElement("menuBtn");
+
+const navLinks = getElement("navLinks");
+
+if (menuBtn && navLinks) {
+
+  menuBtn.addEventListener("click", function () {
+
+    navLinks.classList.toggle("show");
+
+  });
+
+  navLinks.querySelectorAll("a").forEach(function (link) {
+
+    link.addEventListener("click", function () {
+
+      navLinks.classList.remove("show");
+
+    });
+
+  });
+
+}
+
+
+/* =====================================
+   SEARCH AND CATEGORY FILTERS
+===================================== */
+
+let activeCategory = "All";
+
+function filterPDFs() {
+
+  const searchInput = getElement("researchSearch");
+
+  const searchTerm = normalizeText(
+    searchInput ? searchInput.value : ""
+  );
+
+  const filtered = allPDFs.filter(function (pdf) {
+
+    const matchesCategory =
+      activeCategory === "All" ||
+      normalizeText(pdf.category) === normalizeText(activeCategory);
+
+    const matchesSearch =
+      normalizeText(pdf.title).includes(searchTerm) ||
+      normalizeText(pdf.description).includes(searchTerm) ||
+      normalizeText(pdf.category).includes(searchTerm);
+
+    return matchesCategory && matchesSearch;
+
+  });
+
+  renderPDFCards(filtered);
+
+}
+
+
+const searchInput = getElement("researchSearch");
+
+if (searchInput) {
+
+  searchInput.addEventListener("input", filterPDFs);
+
+}
+
+const searchBtn = getElement("searchBtn");
+
+if (searchBtn) {
+
+  searchBtn.addEventListener("click", filterPDFs);
+
+}
+
+
+const filterContainer = getElement("researchFilters");
+
+if (filterContainer) {
+
+  filterContainer.addEventListener("click", function (event) {
+
+    const button = event.target.closest("[data-filter]");
+
+    if (!button) return;
+
+    activeCategory = button.dataset.filter;
+
+    filterContainer
+      .querySelectorAll(".filter-btn")
+      .forEach(function (item) {
+
+        item.classList.remove("active");
+
+      });
+
+    button.classList.add("active");
+
+    filterPDFs();
+
+  });
+
+}
+
+
+const clearSearchBtn = getElement("clearSearchBtn");
+
+if (clearSearchBtn) {
+
+  clearSearchBtn.addEventListener("click", function () {
+
+    if (searchInput) {
+      searchInput.value = "";
+    }
+
+    activeCategory = "All";
+
+    if (filterContainer) {
+
+      filterContainer
+        .querySelectorAll(".filter-btn")
+        .forEach(function (item) {
+
+          item.classList.toggle(
+            "active",
+            item.dataset.filter === "All"
+          );
+
+        });
+
+    }
+
+    filterPDFs();
+
+  });
+
+}
+
+
+/* =====================================
+   LOAD PDF LIBRARY FROM SUPABASE
+===================================== */
+
+async function loadPDFs() {
+
+  if (!supabaseClient) {
+
+    showMessage(
+      "resultsInfo",
+      "PDF library is not connected yet.",
+      true
+    );
+
+    return;
+
+  }
+
+  const grid = getElement("researchGrid");
+
+  if (grid) {
+
+    grid.innerHTML =
+      '<p style="padding:20px;text-align:center;">Loading PDFs...</p>';
+
+  }
+
+  try {
+
+    const { data, error } = await supabaseClient
+      .from(PDF_TABLE)
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    allPDFs = Array.isArray(data) ? data : [];
+
+    filterPDFs();
+
+    showMessage(
+      "resultsInfo",
+      allPDFs.length + " research PDF(s) available."
+    );
+
+  } catch (error) {
+
+    console.error("PDF loading error:", error);
+
+    allPDFs = [];
+
+    renderPDFCards([]);
+
+    showMessage(
+      "resultsInfo",
+      "Could not load PDFs. Please check the database setup.",
+      true
+    );
+
+  }
+
+}
+
+
+/* =====================================
+   DISPLAY PDF CARDS
+===================================== */
+
+function renderPDFCards(pdfList) {
+
+  const grid = getElement("researchGrid");
+
+  const noResults = getElement("noResults");
+
+  const resultsInfo = getElement("resultsInfo");
+
+  if (!grid) return;
+
+  grid.innerHTML = "";
+
+  if (resultsInfo) {
+
+    resultsInfo.textContent =
+      pdfList.length + " PDF(s) found.";
+
+  }
+
+  if (pdfList.length === 0) {
+
+    if (noResults) {
+      noResults.style.display = "block";
+    }
+
+    return;
+
+  }
+
+  if (noResults) {
+    noResults.style.display = "none";
+  }
+
+
+  pdfList.forEach(function (pdf) {
+
+    const card = document.createElement("article");
+
+    card.className = "research-card";
+
+
+    const top = document.createElement("div");
+
+    top.className = "card-top";
+
+
+    const icon = document.createElement("span");
+
+    icon.className = "file-icon";
+
+    icon.textContent = "📄";
+
+
+    const available = document.createElement("span");
+
+    available.className = "available";
+
+    available.textContent = "AVAILABLE";
+
+
+    top.append(icon, available);
+
+
+    const body = document.createElement("div");
+
+    body.className = "card-body";
+
+
+    const category = document.createElement("div");
+
+    category.className = "card-category";
+
+    category.textContent = pdf.category || "Research";
+
+
+    const title = document.createElement("h3");
+
+    title.textContent = pdf.title || "Research PDF";
+
+
+    const description = document.createElement("p");
+
+    description.textContent =
+      pdf.description || "Digital research document.";
+
+
+    body.append(category, title, description);
+
+
+    const footer = document.createElement("div");
+
+    footer.className = "card-footer";
+
+
+    const price = document.createElement("strong");
+
+    price.className = "file-type";
+
+    price.textContent = "PDF · ₹29";
+
+
+    const buyButton = document.createElement("button");
+
+    buyButton.type = "button";
+
+    buyButton.className = "btn btn-gold";
+
+    buyButton.textContent = "BUY NOW – ₹29";
+
+    buyButton.addEventListener("click", function () {
+
+      openPaymentModal(pdf);
+
+    });
+
+
+    footer.append(price, buyButton);
+
+    card.append(top, body, footer);
+
+    grid.appendChild(card);
+
+  });
+
+}
+
+
+/* =====================================
+   PAYMENT MODAL
+===================================== */
+
+function openPaymentModal(pdf) {
+
+  selectedPDF = pdf;
+
+  const modal = getElement("paymentModal");
+
+  const name = getElement("paymentPdfName");
+
+  const qrImage = getElement("paymentQrImage");
+
+  const qrPlaceholder = getElement("paymentQrPlaceholder");
+
+
+  if (name) {
+
+    name.textContent = pdf.title || "Selected PDF";
+
+  }
+
+
+  if (
+    qrImage &&
+    PAYMENT_QR_IMAGE_URL.startsWith("https://")
+  ) {
+
+    qrImage.src = PAYMENT_QR_IMAGE_URL;
+
+    qrImage.style.display = "block";
+
+    if (qrPlaceholder) {
+      qrPlaceholder.style.display = "none";
+    }
+
+  } else {
+
+    if (qrImage) {
+      qrImage.style.display = "none";
+    }
+
+    if (qrPlaceholder) {
+      qrPlaceholder.style.display = "block";
+    }
+
+  }
+
+
+  if (modal) {
+
+    modal.style.display = "flex";
+
+  }
+
+}
+
+
+/* =====================================
+   END OF PART 8
+===================================== */
+
+    </script>
+  
+<!-- =========================================
+     PART 9 - ADMIN LOGIN, PDF UPLOAD,
+     ADMIN PDF LIST AND DELETE FUNCTIONS
+========================================= -->
+
+<script>
+
+/* =========================================
+   ADMIN INTERFACE
+========================================= */
+
+function updateAdminInterface(user) {
+
+  currentUser = user || null;
+
+  const loginPanel = getElement("adminLoginPanel");
+  const dashboard = getElement("adminDashboard");
+
+  if (loginPanel) {
+    loginPanel.style.display = user ? "none" : "block";
+  }
+
+  if (dashboard) {
+    dashboard.style.display = user ? "block" : "none";
+  }
+
+  if (user) {
+    loadAdminPDFs();
+  }
+}
+
+
+/* =========================================
+   ADMIN LOGIN
+========================================= */
+
+const adminLoginForm = getElement("adminLoginForm");
+
+if (adminLoginForm) {
+
+  adminLoginForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = getElement("adminEmail").value.trim();
+    const password = getElement("adminPassword").value;
+    const loginButton = getElement("adminLoginBtn");
+
+    if (!supabaseClient) {
+      showMessage(
+        "adminLoginMessage",
+        "Supabase is not connected. Please check configuration.",
+        true
+      );
+      return;
+    }
+
+    if (!email || !password) {
+      showMessage(
+        "adminLoginMessage",
+        "Please enter your email and password.",
+        true
+      );
+      return;
+    }
+
+    loginButton.disabled = true;
+    loginButton.textContent = "PLEASE WAIT...";
+
+    showMessage(
+      "adminLoginMessage",
+      "Checking administrator account..."
+    );
+
+    try {
+
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+      if (error) throw error;
+
+      updateAdminInterface(data.user);
+
+      adminLoginForm.reset();
+
+      showMessage(
+        "adminLoginMessage",
+        "Administrator login successful."
+      );
+
+    } catch (error) {
+
+      console.error("Admin login error:", error);
+
+      showMessage(
+        "adminLoginMessage",
+        error.message || "Login failed. Check your email and password.",
+        true
+      );
+
+    } finally {
+
+      loginButton.disabled = false;
+      loginButton.textContent = "LOGIN TO ADMIN PANEL";
+
+    }
+
+  });
+
+}
+
+
+/* =========================================
+   ADMIN LOGOUT
+========================================= */
+
+const adminLogoutButton = getElement("adminLogoutBtn");
+
+if (adminLogoutButton) {
+
+  adminLogoutButton.addEventListener("click", async function() {
+
+    if (!supabaseClient) return;
+
+    adminLogoutButton.disabled = true;
+    adminLogoutButton.textContent = "LOGGING OUT...";
+
+    try {
+
+      const { error } =
+        await supabaseClient.auth.signOut({
+          scope: "local"
+        });
+
+      if (error) throw error;
+
+      currentUser = null;
+
+      updateAdminInterface(null);
+
+      showMessage(
+        "adminLoginMessage",
+        "You have been logged out."
+      );
+
+    } catch (error) {
+
+      console.error("Logout error:", error);
+
+      showMessage(
+        "uploadMessage",
+        "Logout failed. Please try again.",
+        true
+      );
+
+    } finally {
+
+      adminLogoutButton.disabled = false;
+      adminLogoutButton.textContent = "LOG OUT";
+
+    }
+
+  });
+
+}
+
+
+/* =========================================
+   FILE NAME GENERATOR
+========================================= */
+
+function createSafePDFFileName(fileName) {
+
+  const extension = ".pdf";
+
+  const safeName = String(fileName || "research")
+    .replace(/\.pdf$/i, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .substring(0, 60);
+
+  const uniquePart =
+    Date.now().toString(36) + "-" +
+    Math.random().toString(36).substring(2, 10);
+
+  return (safeName || "research") +
+    "-" + uniquePart + extension;
+
+}
+
+
+/* =========================================
+   ADMIN PDF UPLOAD
+========================================= */
+
+const pdfUploadForm = getElement("pdfUploadForm");
+
+if (pdfUploadForm) {
+
+  pdfUploadForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const title = getElement("pdfTitle").value.trim();
+    const category = getElement("pdfCategory").value;
+    const description = getElement("pdfDescription").value.trim();
+    const fileInput = getElement("pdfFile");
+    const file = fileInput.files[0];
+    const publishButton = getElement("publishPdfBtn");
+
+    if (!supabaseClient) {
+      showMessage(
+        "uploadMessage",
+        "Supabase is not connected.",
+        true
+      );
+      return;
+    }
+
+    if (!currentUser) {
+      showMessage(
+        "uploadMessage",
+        "Please log in as administrator first.",
+        true
+      );
+      return;
+    }
+
+    if (!title || !category || !description || !file) {
+      showMessage(
+        "uploadMessage",
+        "Please complete all fields and select a PDF.",
+        true
+      );
+      return;
+    }
+
+    const isPDF =
+      file.type === "application/pdf" ||
+      file.name.toLowerCase().endsWith(".pdf");
+
+    if (!isPDF) {
+      showMessage(
+        "uploadMessage",
+        "Only PDF files are allowed.",
+        true
+      );
+      return;
+    }
+
+    const MAX_PDF_SIZE = 20 * 1024 * 1024;
+
+    if (file.size > MAX_PDF_SIZE) {
+      showMessage(
+        "uploadMessage",
+        "PDF size must not exceed 20 MB.",
+        true
+      );
+      return;
+    }
+
+    publishButton.disabled = true;
+    publishButton.textContent = "UPLOADING PDF...";
+
+    showMessage(
+      "uploadMessage",
+      "Uploading your PDF. Please wait..."
+    );
+
+    let uploadedFilePath = null;
+
+    try {
+
+      const safeFileName = createSafePDFFileName(file.name);
+
+      const filePath =
+        "research/" + safeFileName;
+
+      /* UPLOAD FILE TO SUPABASE STORAGE */
+
+      const { data: storageData, error: storageError } =
+        await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .upload(filePath, file, {
+            cacheControl: "3600",
+            contentType: "application/pdf",
+            upsert: false
+          });
+
+      if (storageError) throw storageError;
+
+      uploadedFilePath = storageData.path;
+
+      /* SAVE PDF DETAILS IN DATABASE */
+
+      const { data: insertedPDF, error: databaseError } =
+        await supabaseClient
+          .from(PDF_TABLE)
+          .insert([
+            {
+              title: title,
+              category: category,
+              description: description,
+              file_path: uploadedFilePath
+            }
+          ])
+          .select()
+          .single();
+
+      if (databaseError) throw databaseError;
+
+      showMessage(
+        "uploadMessage",
+        "PDF uploaded and published successfully."
+      );
+
+      pdfUploadForm.reset();
+
+      await loadPDFs();
+      await loadAdminPDFs();
+
+    } catch (error) {
+
+      console.error("PDF upload error:", error);
+
+      /* REMOVE FILE IF DATABASE SAVE FAILED */
+
+      if (uploadedFilePath && supabaseClient) {
+
+        const { error: cleanupError } =
+          await supabaseClient.storage
+            .from(STORAGE_BUCKET)
+            .remove([uploadedFilePath]);
+
+        if (cleanupError) {
+          console.error(
+            "Uploaded file cleanup error:",
+            cleanupError
+          );
+        }
+
+      }
+
+      showMessage(
+        "uploadMessage",
+        error.message || "PDF upload failed. Check Supabase setup.",
+        true
+      );
+
+    } finally {
+
+      publishButton.disabled = false;
+      publishButton.textContent = "UPLOAD AND PUBLISH PDF";
+
+    }
+
+  });
+
+}
+
+
+/* =========================================
+   LOAD ADMIN PDF LIST
+========================================= */
+
+async function loadAdminPDFs() {
+
+  const list = getElement("adminPdfList");
+
+  if (!list) return;
+
+  if (!supabaseClient || !currentUser) {
+    list.innerHTML = "";
+    return;
+  }
+
+  list.innerHTML =
+    '<p style="padding:12px;">Loading published PDFs...</p>';
+
+  try {
+
+    const { data, error } =
+      await supabaseClient
+        .from(PDF_TABLE)
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!Array.isArray(data) || data.length === 0) {
+
+      list.innerHTML =
+        '<p style="padding:12px;">No PDFs published yet.</p>';
+
+      return;
+    }
+
+    data.forEach(function(pdf) {
+
+      const item = document.createElement("div");
+
+      item.style.cssText =
+        "display:flex;justify-content:space-between;" +
+        "align-items:center;gap:12px;flex-wrap:wrap;" +
+        "padding:14px;margin-bottom:10px;" +
+        "border:1px solid #e7ebf1;border-radius:8px;";
+
+      const details = document.createElement("div");
+
+      details.style.cssText = "flex:1;min-width:160px;";
+
+      const heading = document.createElement("strong");
+
+      heading.textContent = pdf.title || "Research PDF";
+
+      heading.style.cssText =
+        "display:block;color:#091426;font-size:14px;";
+
+      const info = document.createElement("small");
+
+      info.textContent =
+        (pdf.category || "Research") + " · ₹29";
+
+      info.style.cssText =
+        "display:block;color:#718096;margin-top:5px;";
+
+      details.append(heading, info);
+
+      const deleteButton = document.createElement("button");
+
+      deleteButton.type = "button";
+      deleteButton.textContent = "DELETE PDF";
+
+      deleteButton.style.cssText =
+        "border:0;border-radius:6px;padding:10px 13px;" +
+        "background:#a52828;color:white;font-size:11px;" +
+        "font-weight:800;cursor:pointer;";
+
+      deleteButton.addEventListener("click", function() {
+        deleteAdminPDF(pdf, deleteButton);
+      });
+
+      item.append(details, deleteButton);
+
+      list.appendChild(item);
+
+    });
+
+  } catch (error) {
+
+    console.error("Admin PDF list error:", error);
+
+    list.innerHTML =
+      '<p style="padding:12px;color:#b42318;">' +
+      'Could not load the PDF list. Check database permissions.' +
+      '</p>';
+
+  }
+
+}
+
+
+/* =========================================
+   DELETE PDF
+========================================= */
+
+async function deleteAdminPDF(pdf, button) {
+
+  if (!supabaseClient || !currentUser || !pdf) {
+    showMessage(
+      "uploadMessage",
+      "Administrator login is required.",
+      true
+    );
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Are you sure you want to permanently delete this PDF?"
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "DELETING...";
+
+  try {
+
+    /* DELETE FILE FROM STORAGE */
+
+    if (pdf.file_path) {
+
+      const { error: storageError } =
+        await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .remove([pdf.file_path]);
+
+      if (storageError) throw storageError;
+
+    }
+
+    /* DELETE DATABASE RECORD */
+
+    const { error: databaseError } =
+      await supabaseClient
+        .from(PDF_TABLE)
+        .delete()
+        .eq("id", pdf.id);
+
+    if (databaseError) throw databaseError;
+
+    showMessage(
+      "uploadMessage",
+      "PDF deleted successfully."
+    );
+
+    await loadPDFs();
+    await loadAdminPDFs();
+
+  } catch (error) {
+
+    console.error("PDF delete error:", error);
+
+    showMessage(
+      "uploadMessage",
+      error.message || "Could not delete PDF.",
+      true
+    );
+
+    button.disabled = false;
+    button.textContent = "DELETE PDF";
+
+  }
+
+}
+
+
+/* =========================================
+   END OF PART 9
+========================================= */
+
+</script>
+  
+<!-- =========================================
+     PART 10 - FINAL WEBSITE FUNCTIONS
+     RESEARCHVAULT
+========================================= -->
+
+<script>
+
+/* =========================================
+   1. INITIALIZE SUPABASE
+========================================= */
+
+const supabaseReady = initializeSupabase();
+
+if (!supabaseReady) {
+  console.error(
+    "ResearchVault: Supabase initialization failed."
+  );
+}
+
+
+/* =========================================
+   2. LOAD CURRENT ADMIN SESSION
+========================================= */
+
+async function checkAdminSession() {
+
+  if (!supabaseClient) {
+    updateAdminInterface(null);
+    return;
+  }
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    const session = data.session;
+
+    updateAdminInterface(
+      session ? session.user : null
+    );
+
+  } catch (error) {
+
+    console.error(
+      "Admin session error:",
+      error
+    );
+
+    updateAdminInterface(null);
+
+  }
+
+}
+
+
+/* =========================================
+   3. AUTHENTICATION STATE LISTENER
+========================================= */
+
+if (supabaseClient) {
+
+  supabaseClient.auth.onAuthStateChange(
+    function(event, session) {
+
+      currentUser = session ? session.user : null;
+
+      updateAdminInterface(currentUser);
+
+    }
+  );
+
+}
+
+
+/* =========================================
+   4. LOAD PUBLIC PDF LIBRARY
+========================================= */
+
+async function initializePDFLibrary() {
+
+  if (!supabaseClient) {
+
+    showMessage(
+      "resultsInfo",
+      "PDF library connection is not available.",
+      true
+    );
+
+    return;
+
+  }
+
+  await loadPDFs();
+
+}
+
+
+/* =========================================
+   5. CLOSE PAYMENT MODAL
+========================================= */
+
+const closePaymentButton =
+  getElement("closePaymentModal");
+
+if (closePaymentButton) {
+
+  closePaymentButton.addEventListener(
+    "click",
+    function() {
+
+      const modal = getElement("paymentModal");
+
+      if (modal) {
+        modal.style.display = "none";
+      }
+
+      selectedPDF = null;
+
+    }
+  );
+
+}
+
+
+/* CLOSE PAYMENT MODAL WHEN BACKGROUND IS CLICKED */
+
+const paymentModalElement =
+  getElement("paymentModal");
+
+if (paymentModalElement) {
+
+  paymentModalElement.addEventListener(
+    "click",
+    function(event) {
+
+      if (event.target === paymentModalElement) {
+
+        paymentModalElement.style.display = "none";
+
+        selectedPDF = null;
+
+      }
+
+    }
+  );
+
+}
+
+
+/* =========================================
+   6. COPY UPI ID
+========================================= */
+
+const copyUpiButton =
+  getElement("copyUpiBtn");
+
+if (copyUpiButton) {
+
+  copyUpiButton.addEventListener(
+    "click",
+    async function() {
+
+      const originalText = copyUpiButton.textContent;
+
+      try {
+
+        await navigator.clipboard.writeText(
+          PAYMENT_UPI_ID
+        );
+
+        copyUpiButton.textContent =
+          "COPIED SUCCESSFULLY";
+
+      } catch (error) {
+
+        const temporaryInput =
+          document.createElement("textarea");
+
+        temporaryInput.value = PAYMENT_UPI_ID;
+
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+
+        document.body.appendChild(temporaryInput);
+
+        temporaryInput.select();
+
+        const copied =
+          document.execCommand("copy");
+
+        temporaryInput.remove();
+
+        copyUpiButton.textContent =
+          copied ? "COPIED SUCCESSFULLY" : "COPY FAILED";
+
+      }
+
+      setTimeout(function() {
+
+        copyUpiButton.textContent = originalText;
+
+      }, 2000);
+
+    }
+  );
+
+}
+
+
+/* =========================================
+   7. OPEN SELECTED PDF
+========================================= */
+
+const openPDFButton =
+  getElement("openPdfAfterPayment");
+
+if (openPDFButton) {
+
+  openPDFButton.addEventListener(
+    "click",
+    function() {
+
+      if (!selectedPDF || !supabaseClient) {
+
+        alert(
+          "PDF is not available. Please try again."
+        );
+
+        return;
+
+      }
+
+      if (!selectedPDF.file_path) {
+
+        alert(
+          "PDF file path is missing."
+        );
+
+        return;
+
+      }
+
+      /*
+        This requires the research-pdfs bucket
+        to be PUBLIC.
+
+        This button does NOT verify payment.
+      */
+
+      const { data } =
+        supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .getPublicUrl(selectedPDF.file_path);
+
+      const pdfURL =
+        data && data.publicUrl
+          ? data.publicUrl
+          : "";
+
+      if (!pdfURL) {
+
+        alert(
+          "Could not generate the PDF link."
+        );
+
+        return;
+
+      }
+
+      window.open(
+        pdfURL,
+        "_blank",
+        "noopener,noreferrer"
+      );
+
+    }
+  );
+
+}
+
+
+/* =========================================
+   8. FAQ OPEN AND CLOSE
+========================================= */
+
+function toggleFaq(button) {
+
+  if (!button) return;
+
+  const currentItem =
+    button.closest(".faq-item");
+
+  if (!currentItem) return;
+
+  const wasOpen =
+    currentItem.classList.contains("open");
+
+  document
+    .querySelectorAll(".faq-item")
+    .forEach(function(item) {
+
+      item.classList.remove("open");
+
+      const symbol =
+        item.querySelector(".faq-question span");
+
+      if (symbol) {
+        symbol.textContent = "＋";
+      }
+
+    });
+
+  if (!wasOpen) {
+
+    currentItem.classList.add("open");
+
+    const symbol =
+      button.querySelector("span");
+
+    if (symbol) {
+      symbol.textContent = "−";
+    }
+
+  }
+
+}
+
+
+/* =========================================
+   9. TRENDING TOPIC SEARCH
+========================================= */
+
+function searchTopic(topic) {
+
+  const input =
+    getElement("researchSearch");
+
+  if (!input) return;
+
+  input.value = topic;
+
+  activeCategory = "All";
+
+  if (typeof filterPDFs === "function") {
+    filterPDFs();
+  }
+
+  const researchSection =
+    getElement("research");
+
+  if (researchSection) {
+
+    researchSection.scrollIntoView({
+      behavior: "smooth"
+    });
+
+  }
+
+}
+
+
+/* =========================================
+   10. CATEGORY EXPLORER
+========================================= */
+
+const researchCategories = [
+
+  "Artificial Intelligence",
+  "Robotics",
+  "Machine Learning",
+  "Deep Learning",
+  "Data Science",
+  "Computer Science",
+  "Cybersecurity",
+  "Quantum Computing",
+  "Blockchain Technology",
+  "Internet of Things",
+
+  "Space Exploration",
+  "Astronomy",
+  "Astrophysics",
+  "Black Holes",
+  "Dark Matter",
+  "Dark Energy",
+  "Planetary Science",
+  "Mars Exploration",
+  "Moon Research",
+  "Exoplanets",
+
+  "Ancient Civilizations",
+  "Egyptian Pyramids",
+  "Mayan Civilization",
+  "Indus Valley Civilization",
+  "Mesopotamia",
+  "Ancient Architecture",
+  "Archaeology",
+  "Historical Mysteries",
+  "Lost Civilizations",
+  "Ancient Inventions",
+
+  "Mount Kailash",
+  "Bermuda Triangle",
+  "Unsolved Mysteries",
+  "Lost Cities",
+  "Ancient Maps",
+  "Mythology Research",
+  "World History",
+  "Indian History",
+  "Geopolitics",
+  "International Relations",
+
+  "Psychology",
+  "Human Behavior",
+  "Cognitive Science",
+  "Neuroscience",
+  "Human Brain",
+  "Memory Research",
+  "Dream Research",
+  "Decision Making",
+  "Social Psychology",
+  "Personality Research",
+
+  "Human Biology",
+  "Genetics",
+  "DNA Research",
+  "Evolution",
+  "Microbiology",
+  "Biotechnology",
+  "Stem Cell Research",
+  "Medical Science",
+  "Immunology",
+  "Public Health Research",
+
+  "Agriculture",
+  "Smart Farming",
+  "Organic Farming",
+  "Hydroponics",
+  "Vertical Farming",
+  "Soil Science",
+  "Plant Biology",
+  "Botany",
+  "Forestry",
+  "Plant Diseases",
+
+  "Seed Technology",
+  "Crop Research",
+  "Agricultural Robotics",
+  "Climate Change",
+  "Environmental Science",
+  "Global Warming",
+  "Oceanography",
+  "Deep Sea Exploration",
+  "Marine Biology",
+  "Coral Reefs",
+
+  "Water Conservation",
+  "Renewable Energy",
+  "Solar Energy",
+  "Wind Energy",
+  "Nuclear Energy",
+  "Electric Vehicles",
+  "Battery Technology",
+  "Green Technology",
+  "Sustainable Development",
+  "Natural Disasters",
+
+  "Earthquakes",
+  "Volcanoes",
+  "Glaciers",
+  "Mountains Research",
+  "Geology",
+  "Geography",
+  "Ocean Mysteries",
+  "Wildlife Research",
+  "Animal Behavior",
+  "Biodiversity",
+
+  "Conservation Science",
+  "Ecosystems",
+  "Climate History",
+  "Economics",
+  "Global Economy",
+  "Behavioral Economics",
+  "Financial Technology",
+  "Business Strategy",
+  "Entrepreneurship",
+  "Startups",
+
+  "Marketing Research",
+  "Consumer Behavior",
+  "Future of Work",
+  "Industrial Automation",
+  "Manufacturing Technology",
+  "Nanotechnology",
+  "Material Science",
+  "3D Printing",
+  "Aerospace Engineering",
+  "Mechanical Engineering",
+
+  "Civil Engineering",
+  "Electrical Engineering",
+  "Space Engineering",
+  "Future Transportation",
+  "Autonomous Vehicles",
+  "Drones Technology",
+  "Virtual Reality",
+  "Augmented Reality",
+  "Metaverse Research",
+  "Human Computer Interaction",
+
+  "Education Research",
+  "Learning Science",
+  "Language Research",
+  "Linguistics",
+  "Philosophy",
+  "Ethics of Technology",
+  "Political Science",
+  "Public Policy",
+  "Law and Society",
+  "Criminology",
+
+  "Urban Planning",
+  "Architecture Research",
+  "Cultural Anthropology",
+  "Sociology",
+  "Population Studies",
+  "Food Science",
+  "Nutrition Research",
+  "Sports Science",
+  "Arctic Research",
+  "Antarctica Research"
+
+];
+
+
+/* POPULATE CATEGORY SELECT */
+
+function initializeCategoryExplorer() {
+
+  const search =
+    getElement("rvSearch");
+
+  const select =
+    getElement("rvCategory");
+
+  const result =
+    getElement("rvResult");
+
+  if (!search || !select || !result) return;
+
+  function loadCategories(filter) {
+
+    const oldValue = select.value;
+
+    select.innerHTML =
+      '<option value="">Choose a Research Category</option>';
+
+    researchCategories
+      .filter(function(category) {
+
+        return category
+          .toLowerCase()
+          .includes(filter.toLowerCase());
+
+      })
+      .forEach(function(category) {
+
+        const option =
+          document.createElement("option");
+
+        option.value = category;
+        option.textContent = category;
+
+        select.appendChild(option);
+
+      });
+
+    if (researchCategories.includes(oldValue)) {
+      select.value = oldValue;
+    }
+
+  }
+
+  search.addEventListener("input", function() {
+
+    loadCategories(search.value);
+
+  });
+
+  select.addEventListener("change", function() {
+
+    const chosen = select.value;
+
+    result.innerHTML = "";
+
+    if (!chosen) {
+
+      const heading =
+        document.createElement("h3");
+
+      heading.textContent = "Choose Your Interest";
+
+      const paragraph =
+        document.createElement("p");
+
+      paragraph.textContent =
+        "Select any category from the list above.";
+
+      result.append(heading, paragraph);
+
+      return;
+
+    }
+
+    const heading =
+      document.createElement("h3");
+
+    heading.textContent = chosen;
+
+    const paragraph =
+      document.createElement("p");
+
+    paragraph.textContent =
+      "Search the ResearchVault library for PDFs related to this category.";
+
+    const button =
+      document.createElement("button");
+
+    button.type = "button";
+    button.className = "rv-button";
+    button.textContent = "SEARCH THIS CATEGORY";
+
+    button.addEventListener("click", function() {
+
+      const input =
+        getElement("researchSearch");
+
+      if (input) {
+
+        input.value = chosen;
+
+        activeCategory = "All";
+
+        filterPDFs();
+
+        const section =
+          getElement("research");
+
+        if (section) {
+          section.scrollIntoView({
+            behavior: "smooth"
+          });
+        }
+
+      }
+
+    });
+
+    result.append(
+      heading,
+      paragraph,
+      button
+    );
+
+  });
+
+  loadCategories("");
+
+}
+
+
+/* =========================================
+   11. AUTOMATIC CURRENT YEAR
+========================================= */
+
+function updateCurrentYear() {
+
+  const yearElement =
+    getElement("currentYear");
+
+  if (yearElement) {
+
+    yearElement.textContent =
+      new Date().getFullYear();
+
+  }
+
+}
+
+
+/* =========================================
+   12. MOBILE NAVIGATION
+========================================= */
+
+const menuButton =
+  getElement("menuBtn");
+
+const navigationLinks =
+  getElement("navLinks");
+
+if (menuButton && navigationLinks) {
+
+  menuButton.addEventListener(
+    "click",
+    function() {
+
+      navigationLinks.classList.toggle("show");
+
+    }
+  );
+
+  navigationLinks
+    .querySelectorAll("a")
+    .forEach(function(link) {
+
+      link.addEventListener(
+        "click",
+        function() {
+
+          navigationLinks.classList.remove("show");
+
+        }
+      );
+
+    });
+
+}
+
+
+/* =========================================
+   13. CLEAR SEARCH BUTTON
+========================================= */
+
+const clearSearchButton =
+  getElement("clearSearchBtn");
+
+if (clearSearchButton) {
+
+  clearSearchButton.addEventListener(
+    "click",
+    function() {
+
+      const input =
+        getElement("researchSearch");
+
+      if (input) {
+        input.value = "";
+      }
+
+      activeCategory = "All";
+
+      const filters =
+        getElement("researchFilters");
+
+      if (filters) {
+
+        filters
+          .querySelectorAll(".filter-btn")
+          .forEach(function(button) {
+
+            button.classList.toggle(
+              "active",
+              button.dataset.filter === "All"
+            );
+
+          });
+
+      }
+
+      filterPDFs();
+
+    }
+  );
+
+}
+
+
+/* =========================================
+   14. SEARCH BUTTON
+========================================= */
+
+const searchButton =
+  getElement("searchBtn");
+
+if (searchButton) {
+
+  searchButton.addEventListener(
+    "click",
+    function() {
+
+      activeCategory = "All";
+
+      filterPDFs();
+
+    }
+  );
+
+}
+
+
+/* =========================================
+   15. START WEBSITE
+========================================= */
+
+async function startResearchVault() {
+
+  console.log(
+    "ResearchVault is starting..."
+  );
+
+  updateCurrentYear();
+
+  initializeCategoryExplorer();
+
+  if (supabaseClient) {
+
+    await checkAdminSession();
+
+    await initializePDFLibrary();
+
+  } else {
+
+    updateAdminInterface(null);
+
+    showMessage(
+      "resultsInfo",
+      "Supabase connection is not ready.",
+      true
+    );
+
+  }
+
+  console.log(
+    "ResearchVault initialization completed."
+  );
+
+}
+
+
+/* RUN AFTER ALL HTML ELEMENTS ARE AVAILABLE */
+
+if (document.readyState === "loading") {
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    startResearchVault
+  );
+
+} else {
+
+  startResearchVault();
+
+}
+
+
+/* =========================================
+   END OF PART 10
+========================================= */
+
+</script>
+
+</body>
+</html>
+
   
