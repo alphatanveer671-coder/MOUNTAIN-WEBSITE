@@ -3498,7 +3498,82 @@ if (paymentModalElement) {
 
 }
 
+/* =========================================
+   SUBMIT PAYMENT DETAILS
+========================================= */
 
+const submitPaymentButton =
+  getElement("submitPaymentRequest");
+
+if (submitPaymentButton) {
+
+  submitPaymentButton.addEventListener(
+    "click",
+    async function() {
+
+      const transactionInput =
+        getElement("paymentTransactionId");
+
+      const message =
+        getElement("paymentRequestMessage");
+
+      const transactionId =
+        transactionInput.value.trim();
+
+      if (!selectedPDF || !supabaseClient) {
+        message.textContent =
+          "Please select a PDF first.";
+        return;
+      }
+
+      if (!transactionId) {
+        message.textContent =
+          "Please enter your Transaction ID.";
+        return;
+      }
+
+      submitPaymentButton.disabled = true;
+      message.textContent = "Submitting...";
+
+      try {
+
+        const { error } = await supabaseClient
+          .from("payment_requests")
+          .insert([
+            {
+              pdf_id: String(selectedPDF.id),
+              pdf_title: selectedPDF.title,
+              transaction_id: transactionId,
+              status: "pending"
+            }
+          ]);
+
+        if (error) throw error;
+
+        message.textContent =
+          "Details submitted. Payment verification is pending.";
+
+        transactionInput.value = "";
+
+      } catch (error) {
+
+        console.error(error);
+
+        message.textContent =
+          error.code === "23505"
+            ? "This Transaction ID has already been submitted."
+            : "Submission failed. Please try again.";
+
+      } finally {
+
+        submitPaymentButton.disabled = false;
+
+      }
+
+    }
+  );
+
+    }
 /* =========================================
    6. COPY UPI ID
 ========================================= */
