@@ -2261,20 +2261,33 @@ button {
       </div>
 
 
-      <button
-        type="button"
-        id="openPdfAfterPayment"
-        style="width:100%;border:0;border-radius:7px;background:#091426;color:white;padding:15px;margin-top:18px;font-size:12px;font-weight:800;"
-      >
-        I HAVE PAID – OPEN PDF
-      </button>
+      <div style="margin-top:20px;text-align:left;">
 
+        <label for="paymentTransactionId"
+          style="display:block;font-size:13px;font-weight:700;color:#091426;margin-bottom:8px;">
+          Enter UPI Transaction ID
+        </label>
 
-      <p style="font-size:10px;color:#8491a3;line-height:1.6;margin-top:12px;">
-        This is a manual access flow, not verified payment.
-        Payment verification must be implemented separately
-        before offering protected paid downloads.
-      </p>
+        <input
+          type="text"
+          id="paymentTransactionId"
+          placeholder="Enter your Transaction ID"
+          maxlength="40"
+          style="width:100%;padding:13px;border:1px solid #dce3ed;border-radius:7px;font-size:14px;"
+        >
+
+        <button
+          type="button"
+          id="submitPaymentRequest"
+          style="width:100%;border:0;border-radius:7px;background:#091426;color:white;padding:14px;margin-top:12px;font-size:12px;font-weight:800;">
+          SUBMIT PAYMENT DETAILS
+        </button>
+
+        <p id="paymentRequestMessage"
+          style="font-size:12px;margin-top:10px;"></p>
+
+      </div>
+      
 
     </div>
 
