@@ -2761,7 +2761,29 @@ function openPaymentModal(pdf) {
     PAYMENT_QR_IMAGE_URL.startsWith("https://")
   ) {
 
-    qrImage.src = PAYMENT_QR_IMAGE_URL;
+  qrImage.onload = function() {
+
+  qrImage.style.display = "block";
+
+  if (qrPlaceholder) {
+    qrPlaceholder.style.display = "none";
+  }
+
+};
+
+qrImage.onerror = function() {
+
+  qrImage.style.display = "none";
+
+  if (qrPlaceholder) {
+    qrPlaceholder.style.display = "block";
+    qrPlaceholder.textContent =
+      "QR image could not load.";
+  }
+
+};
+
+qrImage.src = PAYMENT_QR_IMAGE_URL;
 
     qrImage.style.display = "block";
 
